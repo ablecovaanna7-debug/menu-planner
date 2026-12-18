@@ -40,8 +40,12 @@ function ask(msg, yes) {
   try { if (inTG && tgAtLeast('6.2')) { tg.showConfirm(msg, ok => { if (ok) yes(); }); return; } } catch (e) {}
   if (confirm(msg)) yes();
 }
+const THEME_KEY = 'menuplanner.theme';
+function themePref() { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } }
 function applyTheme() {
-  const dark = inTG ? tg.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const pref = themePref();
+  const dark = pref ? pref === 'dark' : (inTG ? tg.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  const tb = document.getElementById('themeBtn'); if (tb) { tb.textContent = dark ? '☀️' : '🌙'; tb.setAttribute('aria-label', dark ? 'Светлая тема' : 'Тёмная тема'); }
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   const cs = getComputedStyle(document.documentElement);
   const bg = cs.getPropertyValue('--bg').trim(), card = cs.getPropertyValue('--card').trim();
@@ -681,6 +685,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, D = Number(el.dataset.d), who = el.dataset.who;
   switch (a) {
+    case 'theme': { const dark = document.documentElement.dataset.theme === 'dark'; try { localStorage.setItem(THEME_KEY, dark ? 'light' : 'dark'); } catch (e) {} applyTheme(); haptic(); break; }
     case 'tab': ui.tab = el.dataset.tab; haptic(); render(); window.scrollTo(0, 0); break;
     case 'week': ui.weekOff += D; ui.detail = false; render(); break;
     case 'day': ui.day = +el.dataset.i; ui.detail = false; haptic(); render(); break;
@@ -830,11 +835,12 @@ function unemoji(root) {
   });
 }
 let unemojiQ = 0;
-new MutationObserver(() => { if (!unemojiQ) unemojiQ = setTimeout(() => { unemojiQ = 0; unemoji(document.body); }, 0); }).observe(document.body, {childList: true, subtree: true});
+const ICONS_ON = false;   // эмодзи возвращены; замену на линейные иконки можно включить тут
+ICONS_ON && new MutationObserver(() => { if (!unemojiQ) unemojiQ = setTimeout(() => { unemojiQ = 0; unemoji(document.body); }, 0); }).observe(document.body, {childList: true, subtree: true});
 
 load();
 initTelegram();
 render();
-unemoji(document.body);
+ICONS_ON && unemoji(document.body);
 window.__app = {get S() { return S; }, ui, render, DISH, FOODS};   // для отладки/тестов
 })();

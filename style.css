@@ -475,6 +475,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,.meal:focus-visibl
 .hero .ic,.hbtn .ic{position:static!important;inset:auto!important;width:16px!important;height:16px!important;margin-right:6px;color:currentColor;display:inline-block}
 .hbtn{display:inline-flex;align-items:center;white-space:nowrap}
 
-.item{grid-template-columns:12px minmax(0,1fr) auto}
-.shop-item{grid-template-columns:28px minmax(0,1fr) auto}
-.price-row{grid-template-columns:minmax(0,1fr) auto 24px}
+.top-actions{display:flex;gap:8px}
+.logo{font-size:22px}
+.sum .who,.person-head h3,.swap,.card.stat h3{gap:6px}
+.swap{display:inline-flex;align-items:center}
