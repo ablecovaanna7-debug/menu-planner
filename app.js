@@ -387,7 +387,7 @@ function renderDetail() {
   const hero = '<div class="hero">' + art(dish, 'hero-art') + '<div class="hero-shade"></div>' +
     '<div class="hero-actions"><button class="hbtn back-btn" data-act="back">← К дню</button><button class="hbtn main" data-act="pick">🔄 Другое блюдо</button></div>' +
     '<div class="hero-body"><div class="when">' + DAY_FULL[ui.day] + ' · ' + slot.n + ' · ' + slot.t + '</div><h2>' + esc(dish.n) + '</h2></div></div>';
-  $('#mealDetail').innerHTML = '<div class="detail">' + hero + ids().map(w => personCard(w, ui.day, ui.slot)).join('') + batchCard(ui.day, ui.slot) +
+  $('#mealDetail').innerHTML = '<div class="detail"><div class="detail-bar"><button data-act="back">‹ Назад к дню</button></div>' + hero + ids().map(w => personCard(w, ui.day, ui.slot)).join('') + batchCard(ui.day, ui.slot) +
     '<div class="card"><h3>👩‍🍳 Приготовление</h3><ol class="steps">' + dish.steps.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' +
     (dish.store ? '<div class="store">🥡 ' + esc(dish.store) + '</div>' : '') + safetyNotes(dish) + '</div>' +
     '<div class="about" style="padding:0 4px">Граммы — в сыром/сухом виде, как взвешиваешь. «Готовый вес» — сколько будет на тарелке после готовки (ориентир). КБЖУ ориентировочные.</div></div>';
@@ -690,9 +690,9 @@ document.addEventListener('click', e => {
     case 'tab': ui.tab = el.dataset.tab; haptic(); render(); window.scrollTo(0, 0); break;
     case 'week': ui.weekOff += D; ui.detail = false; render(); break;
     case 'day': ui.day = +el.dataset.i; ui.detail = false; haptic(); render(); break;
-    case 'slot': ui.slot = +el.dataset.i; ui.detail = true; haptic(); render(); window.scrollTo(0, 0); break;
+    case 'slot': ui.slot = +el.dataset.i; ui.detail = true; try { history.pushState({d: 1}, ''); } catch (e) {} haptic(); render(); window.scrollTo(0, 0); break;
     case 'swap': ui.slot = +el.dataset.i; renderMealList(); openPicker(ui.slot); break;
-    case 'back': ui.detail = false; render(); window.scrollTo(0, 0); break;
+    case 'back': ui.detail = false; try { if (history.state && history.state.d) history.back(); } catch (e) {} render(); window.scrollTo(0, 0); break;
     case 'pick': openPicker(ui.slot); break;
     case 'close-sheet': closePicker(); break;
     case 'filter': ui.filter = el.dataset.filter; renderPicker(); break;
@@ -755,6 +755,7 @@ document.addEventListener('click', e => {
     case 'reset-all': ask('Сбросить меню, цели, записи, наличие, цены и покупки?', () => { S = defaults(); applyCustom({}); save(); render(); }); break;
   }
 });
+window.addEventListener('popstate', () => { if (ui.detail) { ui.detail = false; render(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#sheet').hidden) closePicker();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.meal')) { e.preventDefault(); e.target.click(); }
