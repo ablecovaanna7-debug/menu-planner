@@ -479,3 +479,52 @@ input:focus-visible,select:focus-visible,button:focus-visible,.meal:focus-visibl
 .logo{font-size:22px}
 .sum .who,.person-head h3,.swap,.card.stat h3{gap:6px}
 .swap{display:inline-flex;align-items:center}
+
+/* ======== v8: палитра и поверхности по Darwin UI (токены macOS-стиля) ======== */
+:root{
+  --bg:#ffffff; --card:#f8f8f8; --raised:#efefef; --text:rgba(0,0,0,1); --text2:rgba(0,0,0,.8); --muted:rgba(0,0,0,.6);
+  --line:rgba(0,0,0,.1); --line-strong:rgba(0,0,0,.2);
+  --green:#047857; --green-soft:rgba(4,120,87,.1); --green-dark:#047857;
+  --her:#be185d; --his:#1d4ed8; --warn:#92400e;
+  --shadow:0 0 0 1px rgba(0,0,0,.08),0 4px 8px rgba(0,0,0,.05); --r:12px;
+}
+[data-theme=dark]{
+  --bg:#0a0a0a; --card:#121214; --raised:#1c1c1f; --text:rgba(255,255,255,1); --text2:rgba(255,255,255,.9); --muted:rgba(255,255,255,.6);
+  --line:rgba(255,255,255,.1); --line-strong:rgba(255,255,255,.2);
+  --green:#10b981; --green-soft:rgba(16,185,129,.14); --green-dark:#10b981;
+  --her:#f472b6; --his:#60a5fa; --warn:#fbbf24;
+  --shadow:0 0 0 1px rgba(255,255,255,.05),0 4px 8px rgba(0,0,0,.2);
+}
+body{background:var(--bg);color:var(--text)}
+.card,.shop-item,.price-row,.buy-row,.have-box,.stat-tiles>div,.meal,.dish,.person,.sum,.who-edit,.stock-box,.icon-btn,.week-nav button,.day-row button,.btn,.chip{background:var(--card);border-color:var(--line)}
+.card,.person,.sum,.who-edit,.meal,.dish{box-shadow:var(--shadow)}
+.meal.sel,.dish.sel{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.day-row button.active,.chip.active{background:var(--text);border-color:var(--text);color:var(--bg)}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.primary:hover{background:var(--text);opacity:.88}
+.logo{background:var(--text)}
+.logo{color:var(--bg)}
+.stepper button{background:var(--raised);color:var(--text)}
+.stepper label{border-color:var(--line)}
+.seg{background:var(--raised)}
+.seg button.active,[data-theme=dark] .seg button.active{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.12)}
+.tabbar{background:var(--bg);border-top:1px solid var(--line)}
+.tabbar button{color:var(--muted)}.tabbar button.active{color:var(--text)}
+.stock.ok{color:var(--green)}.stock.part,.flag{color:var(--warn)}.stock.none{color:var(--her)}
+.stock-box.miss,.stock-box.full,.note-warn{background:var(--raised);color:var(--text);border:1px solid var(--line)}
+.logbox{background:var(--bg);border:1px solid var(--line)}
+.item{border-bottom:1px solid var(--line)}
+.shop-item.done .box,.shop-item.have .box{background:var(--green);border-color:var(--green);color:var(--bg)}
+.shop-item .box{border:1px solid var(--line-strong);background:var(--bg)}
+.shop-group h3,.week-nav,.sum .goal-lbl,.meal .m-top{color:var(--muted)}
+.toast{background:var(--text);color:var(--bg)}
+.sheet-panel{background:var(--bg);border:1px solid var(--line)}
+.sheet-backdrop{background:rgba(0,0,0,.5)}
+.sheet-tools input,.we-top input,.food-form input:not([type=checkbox]),.food-form select,.amt-only input,.bi input,.bi select,.price-in input,.log-fields input,.buy-form input,.field input{background:var(--bg);color:var(--text);border:1px solid var(--line)}
+@media(hover:hover){.meal:hover,.dish:hover,.shop-item:hover{border-color:var(--line-strong)}.btn:hover,.chip:hover{background:var(--raised)}}
+.sum .stepper button{background:var(--raised)}
+.hbtn{background:rgba(255,255,255,.92);color:#0a0a0a}
+.hbtn.main{background:var(--green);color:#fff}
+[data-theme=dark] .hbtn.main{color:#04110c}
+.thumb{background:var(--raised)}
+[data-theme=dark] .plate-svg{opacity:.9}
