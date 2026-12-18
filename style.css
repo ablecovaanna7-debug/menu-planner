@@ -327,3 +327,10 @@ button{cursor:pointer}
 .have-box summary{font-weight:750;cursor:pointer}
 .have-row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .seg button{padding:6px 9px}
+
+.top-actions{display:flex;gap:8px}
+.swap{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:10px;border:0;background:var(--green);color:#fff;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.15);transition:transform .15s,filter .15s}
+.swap span{font-size:20px;line-height:1}
+.swap:hover{filter:brightness(1.07)}
+.swap:active{transform:translateY(1px);box-shadow:none}
+[data-theme=dark] .swap{background:var(--green);color:#08130c}
