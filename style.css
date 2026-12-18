@@ -327,3 +327,81 @@ button{cursor:pointer}
 .have-box summary{font-weight:750;cursor:pointer}
 .have-row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 .seg button{padding:6px 9px}
+
+/* ======== v6: Apple HIG-слой (системные цвета, сгруппированный фон, стеклянная панель, 44 pt) ======== */
+:root{
+  --bg:#f2f2f7; --card:#fff; --text:#000; --muted:#6c6c70; --line:rgba(60,60,67,.14);
+  --green:#34c759; --green-soft:#e4f7e9; --green-dark:#1f8a3c;
+  --her:#d6336c; --her-bg:#fdeef3; --her-line:#f6cfda;
+  --his:#0a6fd8; --his-bg:#e8f2ff; --his-line:#c4dcf8;
+  --shadow:0 0 0 .5px rgba(60,60,67,.12);
+  --r:16px; --ease:cubic-bezier(.32,.72,0,1);
+  --glass:rgba(249,249,249,.78);
+}
+[data-theme=dark]{
+  --bg:#000; --card:#1c1c1e; --text:#fff; --muted:#98989f; --line:rgba(84,84,88,.5);
+  --green:#30d158; --green-soft:#12301b; --green-dark:#5be07b;
+  --her:#ff7aa8; --her-bg:#2a1620; --her-line:#4a2a38;
+  --his:#64a8ff; --his-bg:#101e30; --his-line:#25406a;
+  --shadow:0 0 0 .5px rgba(84,84,88,.4);
+  --glass:rgba(28,28,30,.72);
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+.card,.shop-item,.price-row,.buy-row,.have-box,.stat-tiles>div{border:0;box-shadow:var(--shadow)}
+.person,.sum,.who-edit,.meal{border-width:0}
+.meal{box-shadow:var(--shadow);transition:transform .25s var(--ease)}
+.meal.sel{outline:2px solid var(--green);outline-offset:-2px}
+.meal:active,.shop-item:active,.dish:active{transform:scale(.98)}
+
+/* заголовок как у iOS */
+.page h2{font-size:34px;font-weight:800;letter-spacing:-.8px;margin:6px 0 12px}
+.top{padding-top:calc(10px + env(safe-area-inset-top))}
+.logo{border-radius:12px;background:linear-gradient(160deg,#4cd964,#26a244)}
+.icon-btn{border:0;box-shadow:var(--shadow);min-width:44px;min-height:44px;border-radius:50%}
+
+/* сегмент-контроль */
+.seg{background:rgba(118,118,128,.16);border-radius:10px;padding:2px;gap:0}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:8px 6px;min-height:36px;font-size:13px;font-weight:650;color:var(--text);transition:background .25s var(--ease),box-shadow .25s var(--ease)}
+.seg button.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04)}
+[data-theme=dark] .seg button.active{background:#636366}
+.batch-head .seg{flex:none}.batch-head .seg button{flex:none;padding:6px 10px}
+
+/* кнопки и чипы */
+.btn{border:0;box-shadow:var(--shadow);min-height:44px;border-radius:12px;font-weight:650;transition:transform .2s var(--ease),opacity .2s}
+.btn:active,.chip:active,.stepper button:active{transform:scale(.96);opacity:.85}
+.btn.primary{background:var(--green);color:#fff;box-shadow:none;font-weight:700}
+.chip{border:0;background:rgba(118,118,128,.16);min-height:36px;font-weight:600}
+.chip.active{background:var(--green);color:#fff}
+.day-row button{border:0;box-shadow:var(--shadow);border-radius:14px;min-height:56px}
+.day-row button.today:not(.active){color:var(--green-dark)}
+.week-nav button{border:0;box-shadow:var(--shadow);min-width:44px;min-height:36px;border-radius:50%}
+.stepper button{border:0;background:rgba(118,118,128,.16);min-width:34px;min-height:34px}
+.stepper label{border:0;background:rgba(118,118,128,.1)}
+.sum .stepper button{background:rgba(255,255,255,.55)}
+[data-theme=dark] .sum .stepper button{background:rgba(255,255,255,.1)}
+input,select{font-size:16px}   /* без авто-зума iOS */
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--his);outline-offset:2px}
+
+/* нижняя панель — «жидкое стекло» */
+.tabbar{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{background:none!important;color:var(--muted);font-weight:600;min-height:49px;transition:color .2s}
+.tabbar button.active{color:var(--green-dark)}
+.tabbar button.active span{transform:scale(1.12)}
+.tabbar button span{transition:transform .3s var(--ease)}
+
+/* шторка */
+.sheet-backdrop{background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sheet-panel{border-radius:28px 28px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.2);animation:sheetUp .42s var(--ease)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet-panel::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:rgba(60,60,67,.3);margin:8px auto 0}
+.toast{background:var(--glass);color:var(--text);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 4px 24px rgba(0,0,0,.2);font-weight:600}
+
+/* карточка блюда: стеклянные кнопки на фото */
+.hbtn{background:var(--glass);color:var(--text);border:0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);min-height:40px}
+.hbtn.main{background:var(--green);color:#fff}
+.dish,.dish.sel{border:0;box-shadow:var(--shadow)}
+.dish.sel{outline:2px solid var(--green);outline-offset:-2px}
+.item{border-bottom:.5px solid var(--line)}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-contrast:more){:root{--line:rgba(60,60,67,.5)}}
