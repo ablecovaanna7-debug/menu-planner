@@ -380,3 +380,13 @@ html{background:var(--bg)}
 .total-card>small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}
 .total-card .link{color:var(--text);font-size:14px}
 #viewShop .chips{flex-wrap:nowrap;gap:4px}#viewShop .chips .chip{flex:1;padding:8px 0;min-width:0;text-align:center}
+
+/* v12: числа по центру, красные метки, нажатие как в apple-buttons */
+.stepper input{text-align:center;padding:0}
+.stepper label{justify-content:center}
+.sum .stepper label{justify-content:center}
+.stock.part,.stock.none{background:rgba(220,38,38,.12);color:#b91c1c}
+[data-theme=dark] .stock.part,[data-theme=dark] .stock.none{background:rgba(248,113,113,.16);color:#fca5a5}
+.stock-box.miss{background:rgba(220,38,38,.1);color:#b91c1c;border:1px solid rgba(220,38,38,.25)}
+[data-theme=dark] .stock-box.miss{background:rgba(248,113,113,.12);color:#fca5a5;border-color:rgba(248,113,113,.3)}
+button,.meal,.shop-item,.dish{transition:none}

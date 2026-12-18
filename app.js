@@ -352,7 +352,7 @@ function personCard(who, day, slot) {
   return '<div class="person ' + pcl(who) + '"><div class="person-head"><h3>' + icon(who) + ' ' + esc(nm(who)) + '</h3>' +
     stepper({act: 'kcal', data: 'data-who="' + who + '"', step: 25, input: 'data-kcal-input="' + who + '" aria-label="Ккал для ' + esc(nm(who)) + '"'}, tk, 'ккал') + '</div>' +
     '<div class="small-links">' + (isOv ? 'Своя цель для этого приёма · <button class="link" data-act="reset-ov" data-who="' + who + '">вернуть ' + slotTargets(who)[slot] + '</button>' : 'Цель берётся из дневной (' + person(who).daily + ' ккал)') +
-    (Math.abs(diff) >= 1 ? ' · <span style="opacity:.7">фактически ' + m.kcal + ' из-за округления</span>' : '') + '</div>' +
+    (Math.abs(diff) >= 1 ? '<div style="opacity:.75;margin-top:4px">Фактически ' + m.kcal + ' ккал из-за округления</div>' : '') + '</div>' +
     '<div class="plate-row"><div>' + plateSVG(m) + '<div class="plate-cap">на тарелке ≈ ' + m.weight + ' г</div></div><div class="items">' + rows + '</div></div>' +
     '<div class="macros"><span>Б <b>' + m.p + '</b></span><span>Ж <b>' + m.fat + '</b></span><span>У <b>' + m.c + '</b> г</span>' +
     (cost.sum > 0 ? '<span>💰 <b>' + (cost.missing ? '≥ ' : '≈ ') + money(cost.sum) + '</b></span>' : '') + '</div>' + warn + logBox(who, m, date) + '</div>';
