@@ -442,7 +442,7 @@ function renderShop() {
   }).join('') + '</div>').join('') || '<div class="empty">' + (haveItems.length ? '🎉 Всё нужное уже есть дома.' : 'Выбери хотя бы один день выше.') + '</div>';
   const haveBox = haveItems.length ? '<details class="have-box"><summary>🏠 Уже есть дома (' + haveItems.length + ') — не покупать</summary>' + haveItems.map(f => '<div class="have-row"><span>' + FOODS[f].e + ' ' + esc(FOODS[f].n) + '</span><b>' + shopQty(f, tot[f].g).main + '</b></div>').join('') + '</details>' : '';
   const anyChecked = list.some(g => g.items.some(f => S.checked[f]));
-  const totalBox = all ? '<div class="card total-card"><div><small>Примерная стоимость списка</small><b>' + (priced ? money(total) : '—') + '</b></div><small>' + (priced === all ? 'Цены есть на все продукты' : 'Цены указаны на ' + priced + ' из ' + all + ' продуктов — остальные не учтены. <button class="link" data-act="shopview" data-v="foods">Указать цены</button>') + '</small></div>' : '';
+  const totalBox = all ? '<div class="card total-card"><div><small>Примерная стоимость списка</small><b>' + (priced ? money(total) : 'нет цен') + '</b></div><small>' + (priced === all ? 'Цены есть на все продукты' : 'Цены указаны на ' + priced + ' из ' + all + ' продуктов — остальные не учтены. <button class="link" data-act="shopview" data-v="foods">Указать цены</button>') + '</small></div>' : '';
   $('#viewShop').innerHTML = '<div class="page"><h2>🛒 Покупки</h2>' + seg + '<p class="lead">Сумма сырых/сухих продуктов на выбранные дни — на всех.</p>' + days + totalBox + body + haveBox +
     '<div class="btn-row">' + (anyChecked ? '<button class="btn primary" data-act="bought-to-pantry">🏠 Купленное → в наличии</button>' : '') + '<button class="btn primary" data-act="share-list">📤 Отправить список</button><button class="btn" data-act="copy-list">📋 Скопировать</button><button class="btn" data-act="clear-checks">Снять отметки</button><button class="btn" data-act="to-spend">💰 Записать чек</button></div></div>';
 }
@@ -488,7 +488,6 @@ function renderFoods(seg) {
   $('#viewShop').innerHTML = '<div class="page"><h2>🛒 Покупки</h2>' + seg + '<p class="lead">Цены за 1 кг (молоко — за литр, яйца — за штуку). По ним считается стоимость блюд и списка покупок.</p>' + list +
     '<div class="card"><h3>➕ Новый продукт</h3><div class="food-form">' +
     '<label class="wide">Название<input id="nfName" maxlength="40" placeholder="напр. Творог"></label>' +
-    '<label>Значок<input id="nfEmoji" maxlength="2" placeholder="🧀" value="🛒"></label>' +
     '<label>Цена, ' + esc(S.cur) + '/кг<input id="nfPrice" type="number" inputmode="decimal" placeholder="0"></label>' +
     '<label>Ккал /100 г<input id="nfK" type="number" inputmode="decimal" placeholder="0"></label>' +
     '<label>Белки<input id="nfP" type="number" inputmode="decimal" placeholder="0"></label>' +
@@ -730,7 +729,7 @@ document.addEventListener('click', e => {
       const snack = $('#nfSnack').checked;
       if (snack && !(k > 0)) { toast('Для перекуса нужны ккал на 100 г'); break; }
       const id = uid('x');
-      S.custom[id] = {n: name.slice(0, 40), e: ($('#nfEmoji').value.trim() || '🛒').slice(0, 4), k, p: num($('#nfP').value) || 0, f: num($('#nfF').value) || 0, c: num($('#nfC').value) || 0, cat: $('#nfCat').value, snack};
+      S.custom[id] = {n: name.slice(0, 40), k, p: num($('#nfP').value) || 0, f: num($('#nfF').value) || 0, c: num($('#nfC').value) || 0, cat: $('#nfCat').value, snack};
       if (pr > 0) S.prices[id] = pr;
       applyCustom(S.custom); save(); haptic('ok'); render(); toast('Продукт добавлен'); break; }
     case 'food-del': ask('Удалить продукт «' + (FOODS[el.dataset.id] || {n: ''}).n + '»?', () => {
@@ -787,8 +786,55 @@ function render() {
   try { if (inTG) { (ui.tab === 'menu' && ui.detail && innerWidth < 960) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
 }
 
+
+/* ================= иконки: эмодзи в интерфейсе → линейные иконки (lucide, 1.5) ================= */
+const IC = {
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  cart: '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6L22 7H5.1"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  home: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  tag: '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.7-2.7L3 16"/><path d="M8 16H3v5"/>',
+  share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 21h14"/>',
+  pencil: '<path d="M21.2 6.8a1 1 0 0 0-4-4L3.8 16.2a2 2 0 0 0-.5.8l-1.3 4.4a.5.5 0 0 0 .6.6L7 20.7a2 2 0 0 0 .8-.5z"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  alert: '<path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/>',
+  utensils: '<path d="M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2zm0 0v7"/>',
+  box: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6 2.4-.5 4.9-2 5.9-3"/>',
+  shuffle: '<path d="m18 14 4 4-4 4M18 2l4 4-4 4"/><path d="M2 18h2a4 4 0 0 0 3.2-1.6l9.6-12.8A4 4 0 0 1 20 2h2M2 6h2a4 4 0 0 1 3.2 1.6M22 18h-2a4 4 0 0 1-3.2-1.6"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  clip: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  thermo: '<path d="M14 4v10.5a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0z"/>',
+  scale: '<path d="M12 3v18M5 21h14M7 6l5-3 5 3M5 8l-3 8a4 4 0 0 0 6 0zM19 8l-3 8a4 4 0 0 0 6 0z"/>',
+};
+const EMO = {'📅':'cal','🛒':'cart','📊':'chart','🎯':'target','🧺':'list','🏠':'home','🏷':'tag','💰':'wallet','🔄':'refresh','📤':'share','📝':'pencil','✓':'check','✅':'check','⚠':'alert','🍳':'utensils','🍽':'utensils','👩‍🍳':'utensils','🥡':'box','🧊':'thermo','🫒':'leaf','🎲':'shuffle','➕':'plus','📋':'clip','✕':'x','⚖':'scale'};
+const DOTS = '🌸🔵🟢🟠🟣🔷';
+const EMO_RE = /(?:[\u{1F300}-\u{1FAFF}☀-➿⬀-⯿](?:️)?(?:‍[\u{1F300}-\u{1FAFF}☀-➿]️?)*)/gu;
+const svgIc = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>';
+function unemoji(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => (n.parentElement && !n.parentElement.closest('svg,script,style,textarea,input') && EMO_RE.test(n.nodeValue) && !(EMO_RE.lastIndex = 0)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT});
+  const list = []; while (w.nextNode()) list.push(w.currentNode);
+  list.forEach(n => {
+    const par = n.parentElement, frag = document.createElement('span'); frag.style.display = 'contents';
+    frag.innerHTML = esc(n.nodeValue).replace(EMO_RE, m => {
+      const k = m.replace(/️/g, '');
+      if (DOTS.includes(k)) return '<i class="pd"></i>';
+      return EMO[k] ? svgIc(EMO[k]) : '';
+    });
+    if (!frag.innerHTML.trim() && par.tagName === 'SPAN' && par.childNodes.length === 1) par.remove(); else n.replaceWith(frag);
+  });
+}
+let unemojiQ = 0;
+new MutationObserver(() => { if (!unemojiQ) unemojiQ = setTimeout(() => { unemojiQ = 0; unemoji(document.body); }, 0); }).observe(document.body, {childList: true, subtree: true});
+
 load();
 initTelegram();
 render();
+unemoji(document.body);
 window.__app = {get S() { return S; }, ui, render, DISH, FOODS};   // для отладки/тестов
 })();
