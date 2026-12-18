@@ -390,3 +390,5 @@ html{background:var(--bg)}
 .stock-box.miss{background:rgba(220,38,38,.1);color:#b91c1c;border:1px solid rgba(220,38,38,.25)}
 [data-theme=dark] .stock-box.miss{background:rgba(248,113,113,.12);color:#fca5a5;border-color:rgba(248,113,113,.3)}
 button,.meal,.shop-item,.dish{transition:none}
+
+.fam-status{font-size:14px;color:var(--text2);margin:4px 0 8px}.fam-status.bad{color:#b91c1c}[data-theme=dark] .fam-status.bad{color:#fca5a5}

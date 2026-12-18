@@ -75,6 +75,7 @@ function defaults() {
     ov: {},                       // {"день-слот": {человек: ккал}} — своя цель для одного приёма
     shopDays: [0,1,2,3,4,5,6], checked: {}, batch: 1,
     log: {},                      // {"2026-12-16": {"2:her": [ккал,Б,Ж,У,вес,ts,блюдо]}}
+    sync: {last: {}, ts: {}, joined: false},   // служебное: что уже отправлено в семью
     buys: [],                     // [{id,d,a,n,it:[[продукт,кол-во,сумма]],ts,del?}]
   };
 }
@@ -121,13 +122,15 @@ function sanitize(raw) {
   o.log = raw.log && typeof raw.log === 'object' ? raw.log : {};
   o.buys = Array.isArray(raw.buys) ? raw.buys.filter(b => b && b.id) : [];
   o.cur = (!raw.cur || raw.cur === '₽') ? 'L' : String(raw.cur).slice(0, 4);
+  o.sync = raw.sync && typeof raw.sync === 'object' && raw.sync.last && raw.sync.ts ? raw.sync : {last: {}, ts: {}, joined: false};
   o.v = 4;
   return o;
 }
 function fromRaw(raw) { applyCustom(raw && raw.custom); return sanitize(raw); }
 
 /* ---- хранение: localStorage + шарды в Telegram CloudStorage (лимит 4096 байт на ключ) ---- */
-const dirty = new Set();
+const dirty = new Set(), famDirty = new Set();
+const markDirty = k => { dirty.add(k); famDirty.add(k); };
 let saveTimer = null;
 const weekKey = date => 'l_' + ymd(mondayOf(parseD(date)));
 const monthKey = date => 'b_' + date.slice(0, 7);
@@ -136,6 +139,7 @@ function save() {
   S.ts = Date.now();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => { persistLocal(); cloudSave(); }, 250);
+  famSoon();
 }
 function cloudOK() { return inTG && tgAtLeast('6.9') && tg.CloudStorage; }
 function cloudSave() {
@@ -247,7 +251,7 @@ const money = v => fmt(v) + ' ' + S.cur;
 
 /* ---- журнал съеденного ---- */
 function getEntry(date, si, who) { const e = S.log[date] && S.log[date][si + ':' + who]; return e && e[0] != null ? e : null; }
-function putEntry(date, si, who, arr) { (S.log[date] = S.log[date] || {})[si + ':' + who] = arr; dirty.add(weekKey(date)); }
+function putEntry(date, si, who, arr) { (S.log[date] = S.log[date] || {})[si + ':' + who] = arr; markDirty(weekKey(date)); }
 function logOne(date, si, who, factor, dishId, m) {
   putEntry(date, si, who, [Math.round(m.kcal * factor), Math.round(m.p * factor), Math.round(m.fat * factor), Math.round(m.c * factor), Math.round(m.weight * factor), Date.now(), dishId]);
 }
@@ -578,6 +582,7 @@ function renderGoals() {
     '<div class="people-grid">' + people + '</div>' +
     (n < MAX_PEOPLE ? '<button class="btn" data-act="person-add" style="margin:10px 0 12px">➕ Добавить человека</button>' : '') +
     '<div class="card"><h3>Как распределится по приёмам, ккал</h3><div class="table-wrap"><table class="goal-table"><thead><tr><th></th>' + S.people.map(p => '<th class="' + pcl(p.id) + '">' + esc(p.name) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+    famCard() +
     '<div class="card" style="margin-top:12px"><h3>Валюта</h3><div class="field"><div><label>Знак или код (по умолчанию L — албанский лек)</label><input value="' + esc(S.cur) + '" data-cur maxlength="4"></div></div></div>' +
     '<div class="btn-row"><button class="btn primary" data-act="regen-med">🫒 Меню по средиземноморским принципам</button><button class="btn" data-act="regen">🎲 Случайная неделя</button><button class="btn" data-act="reset-plan">Вернуть исходное меню</button><button class="btn danger" data-act="reset-all">Сбросить всё</button></div>' +
     '<div class="card about"><p><b>Как считаются порции.</b> Продукты блюда умножаются так, чтобы получились выбранные ккал, и округляются до шага кухонных весов.</p><p>КБЖУ — по справочным значениям для сырых продуктов; у разных марок они отличаются. Это ориентир, а не медицинская рекомендация.</p></div></div>';
@@ -726,8 +731,8 @@ document.addEventListener('click', e => {
       if (!d.d) d.d = today();
       items.forEach(([f, q, p]) => updPrice(f, q, p));
       S.buys.push({id: uid('b'), d: d.d, a: Math.round(total * 100) / 100, n: d.n.trim(), it: items, ts: Date.now()});
-      dirty.add(monthKey(d.d)); ui.buyDraft = null; save(); haptic('ok'); renderShop(); toast('Покупка записана'); break; }
-    case 'buy-del': { const b = S.buys.find(x => x.id === el.dataset.id); if (b) { b.del = 1; b.ts = Date.now(); dirty.add(monthKey(b.d)); save(); renderShop(); } break; }
+      markDirty(monthKey(d.d)); ui.buyDraft = null; save(); haptic('ok'); renderShop(); toast('Покупка записана'); break; }
+    case 'buy-del': { const b = S.buys.find(x => x.id === el.dataset.id); if (b) { b.del = 1; b.ts = Date.now(); markDirty(monthKey(b.d)); save(); renderShop(); } break; }
     case 'food-add': {
       const name = $('#nfName').value.trim(); if (!name) { toast('Введи название'); break; }
       const k = num($('#nfK').value) || 0, pr = num($('#nfPrice').value);
@@ -746,6 +751,14 @@ document.addEventListener('click', e => {
     case 'bought-to-pantry': Object.keys(S.checked).forEach(f => { S.pantry[f] = 1; }); S.checked = {}; save(); haptic('ok'); renderShop(); toast('Отмечено: есть дома'); break;
     case 'have-dish': dishStock(DISH[S.plan[ui.day][ui.slot]]).miss.forEach(f => { S.pantry[f] = 1; }); save(); haptic('ok'); render(); toast('Продукты добавлены в наличие'); break;
     case 'regen-med': regenWeek(true); save(); render(); toast('Собрана средиземноморская неделя'); haptic('ok'); break;
+    case 'fam-create': famCreate(); break;
+    case 'fam-join': famJoin(($('#famCode') || {}).value ? $('#famCode').value.trim() : ''); break;
+    case 'fam-now': famStat = {ok: null, t: Date.now(), err: ''}; famUI(); famSync(); break;
+    case 'fam-copy': (navigator.clipboard ? navigator.clipboard.writeText(fam) : Promise.reject()).then(() => toast('Код скопирован'), () => prompt('Код семьи:', fam)); break;
+    case 'fam-invite': { const link = famInvite(), txt = 'Присоединяйся к нашему меню на неделю';
+      try { if (inTG) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(txt)); break; } if (navigator.share) { navigator.share({text: txt + ' ' + link}).catch(() => {}); break; } } catch (e) {}
+      (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Ссылка скопирована'), () => prompt('Ссылка-приглашение:', link)); break; }
+    case 'fam-leave': ask('Выйти из семьи? Данные останутся на этом устройстве, но перестанут синхронизироваться.', famLeave); break;
     case 'person-add': if (S.people.length < MAX_PEOPLE) { S.people.push({id: uid('p'), name: 'Человек ' + (S.people.length + 1), daily: 2000}); save(); render(); } break;
     case 'person-del': { const id = el.dataset.id; ask('Убрать «' + nm(id) + '» из списка? Записи о съеденном сохранятся, но показываться не будут.', () => { S.people = S.people.filter(p => p.id !== id); Object.keys(S.ov).forEach(k => { delete S.ov[k][id]; if (!Object.keys(S.ov[k]).length) delete S.ov[k]; }); save(); render(); }); break; }
     case 'period': ui.period = +el.dataset.n; renderStats(); break;
@@ -789,11 +802,120 @@ function render() {
   ['menu', 'shop', 'stats', 'goals'].forEach(t => { $('#view' + t[0].toUpperCase() + t.slice(1)).hidden = ui.tab !== t; });
   $('#subtitle').textContent = S.people.map(p => p.name).join(' · ');
   if (ui.tab === 'menu') renderMenu(); else if (ui.tab === 'shop') renderShop(); else if (ui.tab === 'stats') renderStats(); else renderGoals();
+  famUI();
   try { if (inTG) { (ui.tab === 'menu' && ui.detail && innerWidth < 960) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
 }
+
+
+/* ================= семья: общая база (Supabase) =================
+   Таблица закрыта, доступ только через функции fam_get/fam_put и только зная длинный код семьи. */
+const SB_URL = 'https://ksfkaztfcqjtiunbsilr.supabase.co';
+const SB_KEY = 'sb_publishable_LnmCaAO-AH-HG1cQXThC-g_P38t5uL_';
+const TG_APP = '';   // ссылка на мини-приложение вида https://t.me/Menu_planner11_bot/короткое_имя; пусто — приглашение ссылкой на сайт
+const FAM_KEY = 'menuplanner.family';
+const SECS = {people: ['people'], prices: ['prices'], custom: ['custom'], plan: ['plan', 'ov', 'batch'], pantry: ['pantry', 'checked'], prefs: ['cur', 'shopDays']};
+let fam = ''; try { fam = localStorage.getItem(FAM_KEY) || ''; } catch (e) {}
+let famBusy = false, famTimer = 0, famPending = false, famStat = {ok: null, t: 0, err: ''};
+const famValid = c => /^[A-Za-z0-9_-]{20,64}$/.test(c || '');
+const secVal = sec => JSON.stringify(Object.fromEntries(SECS[sec].map(k => [k, S[k]])));
+async function famRpc(fn, body) {
+  const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {method: 'POST', headers: {apikey: SB_KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error(fn + ' ' + r.status);
+  return fn === 'fam_get' ? r.json() : null;
+}
+function famSoon() { if (!fam) return; clearTimeout(famTimer); famTimer = setTimeout(famSync, 1500); }
+function famRender() {
+  const a = document.activeElement;
+  if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) { famPending = true; return; }
+  render();
+}
+async function famSync() {
+  if (!fam || famBusy) return;
+  famBusy = true;
+  try {
+    const rows = await famRpc('fam_get', {fam}), remote = {};
+    rows.forEach(r => { remote[r.k] = r; });
+    let changed = false; const patch = {}, pulled = [];
+    Object.keys(SECS).forEach(sec => {
+      const r = remote['s_' + sec]; if (!r) return;
+      if (!S.sync.joined || r.ts > (S.sync.ts[sec] || 0)) {
+        if (JSON.stringify(r.v) !== secVal(sec)) { Object.assign(patch, r.v); changed = true; }
+        S.sync.ts[sec] = r.ts; pulled.push(sec);
+      }
+    });
+    if (changed) { S = fromRaw(Object.assign({}, S, patch)); }
+    pulled.forEach(sec => { S.sync.last[sec] = secVal(sec); });
+    const vals = {};
+    Object.keys(remote).forEach(k => { if (/^[lb]_/.test(k)) vals[k] = JSON.stringify(remote[k].v); });
+    if (mergeCloud(vals)) changed = true;
+    if (!S.sync.joined) {
+      Object.keys(S.log).forEach(d => famDirty.add(weekKey(d)));
+      S.buys.forEach(b => famDirty.add(monthKey(b.d)));
+      S.sync.joined = true;
+    }
+    // отправка своих изменений
+    const puts = [], sent = [];
+    Object.keys(SECS).forEach(sec => {
+      const v = secVal(sec);
+      if (v !== S.sync.last[sec]) { const ts = Date.now(); S.sync.ts[sec] = ts; S.sync.last[sec] = v; puts.push(famRpc('fam_put', {fam, key: 's_' + sec, val: JSON.parse(v), t: ts})); }
+    });
+    famDirty.forEach(k => {
+      let val;
+      if (k.startsWith('l_')) { val = {}; Object.keys(S.log).filter(d => weekKey(d) === k).forEach(d => { val[d] = S.log[d]; }); }
+      else val = S.buys.filter(b => monthKey(b.d) === k);
+      sent.push(k); puts.push(famRpc('fam_put', {fam, key: k, val, t: Date.now()}));
+    });
+    await Promise.all(puts);
+    sent.forEach(k => famDirty.delete(k));
+    persistLocal();
+    famStat = {ok: true, t: Date.now(), err: ''};
+    if (changed) famRender();
+  } catch (e) { famStat = {ok: false, t: Date.now(), err: String(e.message || e)}; }
+  famBusy = false; famUI();
+}
+function famUI() {
+  const el = $('#famStatus'); if (!el) return;
+  const t = new Date(famStat.t), hm = pad(t.getHours()) + ':' + pad(t.getMinutes());
+  el.textContent = famStat.ok === null ? 'Подключаюсь…' : famStat.ok ? 'Синхронизировано в ' + hm : 'Нет связи (' + famStat.err + '). Данные сохранены на устройстве и отправятся позже.';
+  el.className = 'fam-status ' + (famStat.ok === false ? 'bad' : '');
+}
+function famJoin(code) {
+  if (!famValid(code)) { toast('Код семьи неверный'); return; }
+  fam = code; try { localStorage.setItem(FAM_KEY, fam); } catch (e) {}
+  S.sync = {last: {}, ts: {}, joined: false}; famStat = {ok: null, t: Date.now(), err: ''};
+  render(); famSync();
+}
+function famCreate() {
+  const a = new Uint8Array(16); crypto.getRandomValues(a);
+  famJoin([...a].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 28));
+}
+function famLeave() { fam = ''; try { localStorage.removeItem(FAM_KEY); } catch (e) {} S.sync = {last: {}, ts: {}, joined: false}; persistLocal(); render(); }
+function famInvite() {
+  if (TG_APP) return TG_APP + '?startapp=' + fam;
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + '#f=' + fam;
+}
+function famCard() {
+  if (!fam) return '<div class="card" style="margin-top:12px"><h3>👪 Семья</h3><p class="lead">Общие меню, наличие продуктов, цены и покупки для всех в семье. Записи съеденного видны всем.</p>' +
+    '<div class="btn-row" style="margin-top:0"><button class="btn primary" data-act="fam-create">Создать семью</button></div>' +
+    '<div class="field"><div><label>Или вставь код из приглашения</label><input id="famCode" placeholder="код семьи" autocomplete="off"></div></div><button class="btn" data-act="fam-join">Войти в семью</button></div>';
+  return '<div class="card" style="margin-top:12px"><h3>👪 Семья</h3><div id="famStatus" class="fam-status"></div>' +
+    '<div class="btn-row"><button class="btn primary" data-act="fam-invite">Пригласить</button><button class="btn" data-act="fam-copy">Скопировать код</button><button class="btn" data-act="fam-now">Обновить</button><button class="btn danger" data-act="fam-leave">Выйти</button></div>' +
+    '<div class="hint">Код семьи — это пароль: любой, у кого он есть, видит данные семьи. Отправляй приглашение только своим.</div></div>';
+}
+function famIncoming() {
+  const m = /[#&]f=([A-Za-z0-9_-]{20,64})/.exec(location.hash);
+  let code = m ? m[1] : '';
+  try { if (!code && inTG && tg.initDataUnsafe && tg.initDataUnsafe.start_param) code = tg.initDataUnsafe.start_param; } catch (e) {}
+  if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  if (famValid(code) && code !== fam) ask('Войти в семью по приглашению? Меню, наличие и цены станут общими с этой семьёй.', () => famJoin(code));
+}
+setInterval(() => { if (document.visibilityState === 'visible') famSync(); }, 20000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') famSync(); });
+document.addEventListener('focusout', () => { if (famPending) setTimeout(() => { if (famPending && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { famPending = false; render(); } }, 50); });
 
 load();
 initTelegram();
 render();
+famIncoming(); famSync();
 window.__app = {get S() { return S; }, ui, render, DISH, FOODS};   // для отладки/тестов
 })();
