@@ -363,3 +363,20 @@ html{background:var(--bg)}
 [data-theme=dark] .btn.primary,[data-theme=dark] .day-row button.active,[data-theme=dark] .hbtn.main,[data-theme=dark] .chip.active,[data-theme=dark] .seg button.active{color:#07130c}
 [data-theme=dark] .day-row button.active small{color:#07130c;opacity:.75}
 .swap,.swap span{color:var(--text)}
+
+/* v11: тёмная тема — яркий бирюзовый акцент, читаемые выделения */
+[data-theme=dark]{--green:#5eead4;--green-dark:#5eead4;--green-soft:rgba(94,234,212,.16)}
+[data-theme=dark] .chip.active,[data-theme=dark] .seg button.active,[data-theme=dark] .day-row button.active,[data-theme=dark] .btn.primary,[data-theme=dark] .hbtn.main,[data-theme=dark] .tabbar button.active{color:#04201c}
+[data-theme=dark] .chip.active,[data-theme=dark] .seg button.active,[data-theme=dark] .day-row button.active,[data-theme=dark] .btn.primary,[data-theme=dark] .hbtn.main{background:#5eead4;border-color:#5eead4}
+[data-theme=dark] .seg button.active small,[data-theme=dark] .day-row button.active small{color:#04201c}
+[data-theme=dark] .tabbar button.active{background:rgba(94,234,212,.16);color:#5eead4}
+[data-theme=dark] .shop-item.done .box{background:#5eead4;border-color:#5eead4;color:#04201c}
+[data-theme=dark] .meal.sel,[data-theme=dark] .dish.sel{border-color:#5eead4}
+/* карточка стоимости списка */
+.total-card{display:flex;flex-direction:column;gap:8px;padding:16px;align-items:stretch}
+.total-card>div{display:flex;flex-direction:column;gap:4px}
+.total-card>div small{display:block;font-size:12px;color:var(--muted)}
+.total-card>div b{display:block;font-size:24px;line-height:1.2;color:var(--text)}
+.total-card>small{display:block;font-size:14px;line-height:1.4;color:var(--muted)}
+.total-card .link{color:var(--text);font-size:14px}
+#viewShop .chips{flex-wrap:nowrap;gap:4px}#viewShop .chips .chip{flex:1;padding:8px 0;min-width:0;text-align:center}

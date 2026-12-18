@@ -238,7 +238,6 @@ function dishStock(dish) {
   return {need, miss: need.filter(f => !S.pantry[f])};
 }
 function stockBadge(dish) {
-  if (!hasPantry()) return '';
   const {need, miss} = dishStock(dish);
   if (!miss.length) return '<span class="stock ok">✅ всё есть дома</span>';
   if (miss.length === need.length) return '<span class="stock none">🛒 дома нет ничего</span>';
@@ -446,7 +445,7 @@ function renderShop() {
   }).join('') + '</div>').join('') || '<div class="empty">' + (haveItems.length ? '🎉 Всё нужное уже есть дома.' : 'Выбери хотя бы один день выше.') + '</div>';
   const haveBox = haveItems.length ? '<details class="have-box"><summary>🏠 Уже есть дома (' + haveItems.length + ') — не покупать</summary>' + haveItems.map(f => '<div class="have-row"><span>' + FOODS[f].e + ' ' + esc(FOODS[f].n) + '</span><b>' + shopQty(f, tot[f].g).main + '</b></div>').join('') + '</details>' : '';
   const anyChecked = list.some(g => g.items.some(f => S.checked[f]));
-  const totalBox = all ? '<div class="card total-card"><div><small>Примерная стоимость списка</small><b>' + (priced ? money(total) : '—') + '</b></div><small>' + (priced === all ? 'Цены есть на все продукты' : 'Цены указаны на ' + priced + ' из ' + all + ' продуктов — остальные не учтены. <button class="link" data-act="shopview" data-v="foods">Указать цены</button>') + '</small></div>' : '';
+  const totalBox = all ? '<div class="card total-card"><div><small>Примерная стоимость списка</small><b>' + (priced ? money(total) : 'нет цен') + '</b></div><small>' + (priced === all ? 'Цены есть на все продукты' : 'Цены указаны на ' + priced + ' из ' + all + ' продуктов — остальные не учтены. <button class="link" data-act="shopview" data-v="foods">Указать цены</button>') + '</small></div>' : '';
   $('#viewShop').innerHTML = '<div class="page"><h2>🛒 Покупки</h2>' + seg + '<p class="lead">Сумма сырых/сухих продуктов на выбранные дни — на всех.</p>' + days + totalBox + body + haveBox +
     '<div class="btn-row">' + (anyChecked ? '<button class="btn primary" data-act="bought-to-pantry">🏠 Купленное → в наличии</button>' : '') + '<button class="btn primary" data-act="share-list">📤 Отправить список</button><button class="btn" data-act="copy-list">📋 Скопировать</button><button class="btn" data-act="clear-checks">Снять отметки</button><button class="btn" data-act="to-spend">💰 Записать чек</button></div></div>';
 }
