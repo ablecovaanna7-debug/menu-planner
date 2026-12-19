@@ -136,6 +136,39 @@
     },
     almond(x, y, s, r, P) { let o = ''; for (let i = 0; i < 8; i++) { const cx = x + J(r, 12 * s), cy = y + J(r, 9 * s), rot = r() * 180; o += ell(cx, cy, 2.2 * s, 1.3 * s, rot, 'url(#' + P + '-alm)', '#6e4624') + ell(cx - .5 * s, cy - .4 * s, .8 * s, .3 * s, rot, '#fff', '', .4); } return o; },
     walnut(x, y, s, r, P) { let o = ''; for (let i = 0; i < 5; i++) { const cx = x + J(r, 11 * s), cy = y + J(r, 9 * s); o += circ(cx, cy, 2.8 * s, 'url(#' + P + '-wal)', '#7a5430', .4) + '<path d="M' + f(cx - 1.8 * s) + ',' + f(cy) + ' q' + f(1.8 * s) + ',' + f(-1.7 * s) + ' ' + f(3.6 * s) + ',0 M' + f(cx - 1.4 * s) + ',' + f(cy + 1 * s) + ' q' + f(1.4 * s) + ',' + f(-1 * s) + ' ' + f(2.8 * s) + ',0" fill="none" stroke="#6a4824" stroke-width=".45"/>'; } return o; },
+
+    beef(x, y, s, r, P) {
+      let o = '';
+      for (let i = 0; i < 4; i++) { const cx = x + J(r, 9 * s), cy = y + (i - 1.5) * 4.6 * s, rot = J(r, 40); o += '<g transform="translate(' + f(cx) + ' ' + f(cy) + ') rotate(' + f(rot) + ')"><rect x="' + f(-5.6 * s) + '" y="' + f(-2.8 * s) + '" width="' + f(11.2 * s) + '" height="' + f(5.6 * s) + '" rx="' + f(2.4 * s) + '" fill="url(#' + P + '-meat)" stroke="#5e2a14" stroke-width=".4"/><path d="M' + f(-3 * s) + ',' + f(-1 * s) + ' l' + f(6 * s) + ',' + f(.6 * s) + '" stroke="#e0a58a" stroke-width=".4" opacity=".6"/><ellipse cx="' + f(-1.6 * s) + '" cy="' + f(-1.4 * s) + '" rx="' + f(2.8 * s) + '" ry="' + f(.8 * s) + '" fill="#fff" opacity=".22"/></g>'; }
+      return o;
+    },
+    beet(x, y, s, r, P) { let o = ''; for (let i = 0; i < 6; i++) { const cx = x + J(r, 13 * s), cy = y + J(r, 10 * s); o += rect(cx, cy, 3.6 * s, 3.6 * s, J(r, 50), 'url(#' + P + '-beet)', '#5b0f3a', .8) + hl(cx - .8 * s, cy - .9 * s, 1 * s, .4 * s, -30, .4); } return o; },
+    cabbage(x, y, s, r, P) { let o = ''; for (let i = 0; i < 12; i++) o += '<path d="M' + f(x + J(r, 13 * s)) + ',' + f(y + J(r, 11 * s)) + ' q' + f(2 * s) + ',' + f(-2 * s) + ' ' + f(4 * s) + ',' + f(J(r, 3 * s)) + '" fill="none" stroke="' + (i % 2 ? '#bfe08a' : '#dff0b4') + '" stroke-width="' + f(1.4 * s) + '" stroke-linecap="round"/>'; return o; },
+    sauerkraut(x, y, s, r, P) { let o = ''; for (let i = 0; i < 14; i++) o += '<path d="M' + f(x + J(r, 12 * s)) + ',' + f(y + J(r, 10 * s)) + ' q' + f(2 * s) + ',' + f(-1.6 * s) + ' ' + f(3.6 * s) + ',' + f(J(r, 3 * s)) + '" fill="none" stroke="' + (i % 2 ? '#e9e6a8' : '#f4f1c8') + '" stroke-width="' + f(1.1 * s) + '" stroke-linecap="round"/>'; return o; },
+    carrot(x, y, s, r, P) { let o = ''; for (let i = 0; i < 6; i++) { const cx = x + J(r, 13 * s), cy = y + J(r, 10 * s); o += circ(cx, cy, 2.8 * s, 'url(#' + P + '-car)', '#c95f0a', .4) + circ(cx, cy, .9 * s, '#f9b25a', '', 0, .8) + hl(cx - .8 * s, cy - 1 * s, 1 * s, .4 * s, -30, .4); } return o; },
+    onion(x, y, s, r, P) { let o = ''; for (let i = 0; i < 4; i++) { const cx = x + J(r, 11 * s), cy = y + J(r, 9 * s); o += circ(cx, cy, 3 * s, '#e6d2e0', '#b896ad', .35) + circ(cx, cy, 2 * s, 'none', '#c8a8bd', .35) + circ(cx, cy, 1 * s, 'none', '#c8a8bd', .3); } return o; },
+    mushroom(x, y, s, r, P) { let o = ''; for (let i = 0; i < 5; i++) { const cx = x + J(r, 13 * s), cy = y + J(r, 10 * s), rot = r() * 180; o += ell(cx, cy, 3.4 * s, 2.4 * s, rot, 'url(#' + P + '-mush)', '#b69a76') + ell(cx, cy, 1.1 * s, 1.3 * s, rot, '#c9b08a', '', .8); } return o; },
+    pickle(x, y, s, r, P) { let o = ''; for (let i = 0; i < 4; i++) { const cx = x + J(r, 11 * s), cy = y + J(r, 9 * s); o += circ(cx, cy, 3.2 * s, '#4f7d2e') + circ(cx, cy, 2.6 * s, '#9cbf6a') + circ(cx, cy, 1 * s, '#cfe0a8', '', 0, .8); } return o; },
+    peas(x, y, s, r, P) { let o = ''; for (let i = 0; i < 16; i++) { const cx = x + J(r, 14 * s), cy = y + J(r, 11 * s); o += circ(cx, cy, 1.05 * s, '#6fb04a', '#4f8a32', .25) + circ(cx - .3 * s, cy - .3 * s, .3 * s, '#fff', '', 0, .5); } return o; },
+    buckwheat(x, y, s, r, P) { let o = ell(x, y + .6, 11 * s, 9 * s, 0, '#5a3a1a', '', .5); for (let i = 0; i < 55; i++) { const a2 = r() * 6.28, d = Math.sqrt(r()) * 9.4 * s; o += ell(x + Math.cos(a2) * d, y + Math.sin(a2) * d * .85, 1.1 * s, .85 * s, r() * 180, ['#8a5a2b', '#74481f', '#9d6b36'][i % 3]); } return o; },
+    cottage(x, y, s, r, P) { let o = ell(x, y + .5, 9 * s, 7 * s, 0, '#f1ecdc', '#d8d0b8', .85); for (let i = 0; i < 18; i++) o += circ(x + J(r, 13 * s), y + J(r, 10 * s), 1 * s, '#fffdf6', '#e4dcc3', .25); return o; },
+    sourcream(x, y, s, r, P) { return ell(x + 1, y + 1.2, 6 * s, 4.2 * s, 0, '#e8e1cf', '', .7) + ell(x, y, 5.6 * s, 3.8 * s, 0, 'url(#' + P + '-cream)', '#e2dac3', .4) + hl(x - 1.6 * s, y - 1.4 * s, 2.2 * s, .8 * s, -20, .8); },
+    herring(x, y, s, r, P) { let o = ''; for (let i = 0; i < 3; i++) { const cx = x + J(r, 8 * s), cy = y + (i - 1) * 5 * s, rot = J(r, 30); o += '<g transform="translate(' + f(cx) + ' ' + f(cy) + ') rotate(' + f(rot) + ')"><rect x="' + f(-6 * s) + '" y="' + f(-2.2 * s) + '" width="' + f(12 * s) + '" height="' + f(4.4 * s) + '" rx="' + f(2 * s) + '" fill="url(#' + P + '-herr)" stroke="#8a6f66" stroke-width=".4"/><path d="M' + f(-5 * s) + ',' + f(-1.4 * s) + ' h' + f(10 * s) + '" stroke="#5b6b78" stroke-width=".7" opacity=".7"/><ellipse cx="' + f(-1.5 * s) + '" cy="' + f(-.4 * s) + '" rx="' + f(3 * s) + '" ry="' + f(.5 * s) + '" fill="#fff" opacity=".35"/></g>'; } return o; },
+    cheese(x, y, s, r, P) { let o = ''; for (let i = 0; i < 3; i++) { const cx = x + J(r, 11 * s), cy = y + J(r, 9 * s); o += rect(cx, cy, 5.6 * s, 4.2 * s, J(r, 40), 'url(#' + P + '-chz)', '#c99a1c', 1) + circ(cx, cy, .6 * s, '#d9a62c', '', 0, .7); } return o; },
+    sausage(x, y, s, r, P) { let o = ''; for (let i = 0; i < 5; i++) { const cx = x + J(r, 12 * s), cy = y + J(r, 10 * s); o += circ(cx, cy, 3 * s, '#c9776f', '#a05048', .4) + circ(cx, cy, 2.4 * s, '#e9a8a0') + hl(cx - .8 * s, cy - 1 * s, 1 * s, .4 * s, -30, .4); } return o; },
+    salo(x, y, s, r, P) { let o = ''; for (let i = 0; i < 3; i++) { const cx = x + J(r, 8 * s), cy = y + (i - 1) * 4 * s; o += rect(cx, cy, 11 * s, 3 * s, J(r, 12), '#f5ecdc', '#e0d1b4', 1) + rect(cx, cy - .6 * s, 8 * s, .7 * s, 0, '#e8a8a0', '', .3); } return o; },
+    cherry(x, y, s, r, P) { let o = ''; for (let i = 0; i < 6; i++) { const cx = x + J(r, 12 * s), cy = y + J(r, 9 * s); o += circ(cx, cy, 2.5 * s, 'url(#' + P + '-cher)', '#5e0e1a', .4) + hl(cx - .8 * s, cy - .9 * s, .8 * s, .4 * s, -30, .7); } return o; },
+    honey(x, y, s, r, P) { return ell(x, y, 5.2 * s, 3.4 * s, 0, '#e8a31c', '#b87510', .4) + hl(x - 1.4 * s, y - 1 * s, 1.8 * s, .6 * s, -20, .6); },
+    special(x, y, s, r, P) {
+      const k = DRAW._kind;
+      let o = '';
+      if (k === 'dumpl') { for (let i = 0; i < 6; i++) { const cx = x + J(r, 14 * s), cy = y + J(r, 11 * s), rot = r() * 360; o += '<g transform="translate(' + f(cx) + ' ' + f(cy) + ') rotate(' + f(rot) + ') scale(' + f(s) + ')"><path d="M-5,1.5 Q0,-6 5,1.5 Q0,4 -5,1.5 Z" fill="url(#' + P + '-dough)" stroke="#d3c19a" stroke-width=".4"/><path d="M-4.6,1.4 Q0,3.2 4.6,1.4" fill="none" stroke="#d3c19a" stroke-width=".6" stroke-dasharray=".8 .6"/><ellipse cx="-1.4" cy="-1.6" rx="2" ry=".8" fill="#fff" opacity=".6"/></g>'; } }
+      else if (k === 'patty') { for (let i = 0; i < 4; i++) { const cx = x + J(r, 12 * s), cy = y + (i - 1.5) * 4.6 * s; o += ell(cx, cy, 7 * s, 4 * s, J(r, 30), 'url(#' + P + '-fry)', '#8e5a1e') + ell(cx - 1 * s, cy - .8 * s, 3.2 * s, 1 * s, 0, '#fff', '', .3); } }
+      else if (k === 'crepe') { for (let i = 0; i < 3; i++) { const cx = x + J(r, 6 * s), cy = y + (i - 1) * 6 * s, rot = J(r, 25); o += rect(cx, cy, 13 * s, 5 * s, rot, 'url(#' + P + '-fry)', '#8e5a1e', 2 * s) + rect(cx, cy - .8 * s, 9 * s, 1 * s, rot, '#fff', '', .3); } }
+      else if (k === 'cookie') { for (let i = 0; i < 5; i++) { const cx = x + J(r, 14 * s), cy = y + J(r, 11 * s); o += circ(cx, cy, 3.6 * s, 'url(#' + P + '-fry)', '#8a561c', .4) + circ(cx - .8 * s, cy - .8 * s, 1 * s, '#fff', '', 0, .3) + circ(cx + 1 * s, cy + .8 * s, .4 * s, '#6e4210'); } }
+      else if (k === 'strudel') { o += '<g transform="translate(' + f(x) + ' ' + f(y) + ') rotate(-18)"><rect x="' + f(-15 * s) + '" y="' + f(-4.6 * s) + '" width="' + f(30 * s) + '" height="' + f(9.2 * s) + '" rx="' + f(4 * s) + '" fill="url(#' + P + '-fry)" stroke="#8a561c" stroke-width=".5"/>' + Array.from({length: 6}, (_, i) => '<path d="M' + f((-12 + i * 4.6) * s) + ',' + f(-3.4 * s) + ' l' + f(2 * s) + ',' + f(6.8 * s) + '" stroke="#8a561c" stroke-width=".5" opacity=".5"/>').join('') + '<rect x="' + f(-13 * s) + '" y="' + f(-3.6 * s) + '" width="' + f(26 * s) + '" height="' + f(1.4 * s) + '" rx="' + f(.7 * s) + '" fill="#fff" opacity=".3"/></g>'; }
+      return o;
+    },
     choc(x, y, s, r, P) { let o = ''; for (let i = 0; i < 3; i++) { const cx = x + (i - 1) * 5 * s, cy = y + J(r, 4 * s), rot = J(r, 20); o += rect(cx, cy, 4.6 * s, 4.6 * s, rot, 'url(#' + P + '-choc)', '#24130c', .8) + '<g transform="rotate(' + f(rot) + ' ' + f(cx) + ' ' + f(cy) + ')"><rect x="' + f(cx - 1.8 * s) + '" y="' + f(cy - 1.8 * s) + '" width="' + f(3.6 * s) + '" height="' + f(3.6 * s) + '" fill="none" stroke="#6a3d2a" stroke-width=".35"/><path d="M' + f(cx - 2 * s) + ',' + f(cy - 2 * s) + ' h' + f(4 * s) + '" stroke="#fff" stroke-width=".4" opacity=".35"/></g>'; } return o; },
   };
 
@@ -170,6 +203,17 @@
     '<radialGradient id="' + P + '-sauce" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ea6c4e"/><stop offset="1" stop-color="#bf3420"/></radialGradient>' +
     '<radialGradient id="' + P + '-broth" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#f6d27a"/><stop offset="1" stop-color="#d9a13e"/></radialGradient>' +
     '<radialGradient id="' + P + '-roll" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e9bd7e"/><stop offset=".7" stop-color="#cf9550"/><stop offset="1" stop-color="#a86d30"/></radialGradient>' +
+    '<radialGradient id="' + P + '-beet" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#b3265f"/><stop offset="1" stop-color="#6b1240"/></radialGradient>' +
+    '<radialGradient id="' + P + '-car" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#ffa84a"/><stop offset="1" stop-color="#e46f10"/></radialGradient>' +
+    '<radialGradient id="' + P + '-mush" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e9dcc2"/><stop offset="1" stop-color="#bda37c"/></radialGradient>' +
+    '<radialGradient id="' + P + '-cream" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ece5d0"/></radialGradient>' +
+    '<linearGradient id="' + P + '-herr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b4a6"/><stop offset="1" stop-color="#b98476"/></linearGradient>' +
+    '<linearGradient id="' + P + '-chz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset="1" stop-color="#f0b83a"/></linearGradient>' +
+    '<radialGradient id="' + P + '-cher" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#d8283f"/><stop offset="1" stop-color="#7d0f22"/></radialGradient>' +
+    '<linearGradient id="' + P + '-meat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8643e"/><stop offset="1" stop-color="#7d3a1e"/></linearGradient>' +
+    '<radialGradient id="' + P + '-dough" cx=".4" cy=".3" r=".9"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ecdcb8"/></radialGradient>' +
+    '<linearGradient id="' + P + '-fry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b060"/><stop offset="1" stop-color="#bf7a30"/></linearGradient>' +
+    '<radialGradient id="' + P + '-borsch" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#c63a3a"/><stop offset="1" stop-color="#8a1c2a"/></radialGradient>' +
     '<filter id="' + P + '-sh" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx=".5" dy="1.1" stdDeviation=".9" flood-color="#2a1a08" flood-opacity=".42"/></filter>' +
     '<filter id="' + P + '-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
     '<filter id="' + P + '-gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/></filter>' +
@@ -195,10 +239,13 @@
     const P = 'a' + (++N);
     const rnd = mkRng(hash(dish.id));
     const skip = new Set(['oil', 'water', 'milk']);
-    const hasWater = dish.ing.some(([f]) => f === 'water');
+    const hasWater = dish.ing.some(([f, g]) => f === 'water' && g >= 150);
     const hasSauce = dish.ing.some(([f]) => f === 'passata');
-    let parts = dish.ing.filter(([f]) => !skip.has(f) && f !== 'passata' && DRAW[f])
+    const kind = ['dumpl', 'patty', 'crepe', 'cookie', 'strudel'].find(k => (dish.tags || []).includes(k));
+    DRAW._kind = kind;
+    let parts = dish.ing.filter(([f]) => !skip.has(f) && f !== 'passata' && DRAW[f] && (!kind || !['flour', 'eggd'].includes(f)))
       .sort((a, b) => b[1] * (FOODS[b[0]].cook || 1) - a[1] * (FOODS[a[0]].cook || 1)).map(p => p[0]);
+    if (kind) parts.unshift('special');
     const special = dish.id === 'cinnabon';
     const emoji = (!parts.length && !special) ? (FOODS[dish.ing[0][0]] || {}).e || '🍽' : '';
     if (!parts.length) parts = ['oats'];
@@ -224,7 +271,7 @@
       circ(cx, cy, 42, 'url(#' + P + '-rim)', '#cbc5b4', .6) +
       '<path d="M18,30 A38,38 0 0 1 52,12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>' +
       circ(cx, cy, 32.5, 'url(#' + P + '-well)', '#d4cfc0', .5);
-    if (hasWater) o += circ(cx, cy, 31, 'url(#' + P + '-broth)', '#c68d2e', .5) + Array.from({length: 9}, () => circ(cx + J(rnd, 40), cy + J(rnd, 40), .6 + rnd() * 1.2, '#fff3c4', '', 0, .55)).join('') + hl(cx - 10, cy - 14, 9, 2.6, -25, .3);
+    if (hasWater) o += circ(cx, cy, 31, 'url(#' + P + (dish.ing.some(([f]) => f === 'beet') ? '-borsch' : '-broth') + ')', '#c68d2e', .5) + Array.from({length: 9}, () => circ(cx + J(rnd, 40), cy + J(rnd, 40), .6 + rnd() * 1.2, '#fff3c4', '', 0, .55)).join('') + hl(cx - 10, cy - 14, 9, 2.6, -25, .3);
     if (hasSauce) o += circ(cx, cy + 1, 27, 'url(#' + P + '-sauce)', '#9e2a18', .4) + hl(cx - 8, cy - 12, 10, 3, -25, .3);
     if (special) o += cinnabon(P, rnd);
     else if (emoji) o += '<text x="50" y="64" font-size="38" text-anchor="middle">' + emoji + '</text>';

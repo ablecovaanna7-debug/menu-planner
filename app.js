@@ -386,6 +386,7 @@ function safetyNotes(dish) {
   const t = dish.tags || [], p = [];
   if (t.includes('chicken')) p.push('🍗 Курицу готовь до 74 °C внутри самой толстой части. Не мой сырую курицу; доску, нож и руки после неё мой отдельно.');
   if (t.includes('rice')) p.push('🍚 Готовый рис остуди быстро (за 1 час), храни в холодильнике не дольше 24 часов, разогревай один раз до горячего.');
+  if (t.includes('meat')) p.push('🥩 Говядину и свинину готовь до полной готовности: фарш до 71 °C, цельные куски до 63 °C и дай им отдохнуть 3 минуты. Не мой сырое мясо; доску, нож и руки после него мой с мылом.');
   if (t.includes('egg')) p.push('🥚 Яйца готовь до плотного белка, руки после сырых яиц мой с мылом.');
   p.push('🧊 Готовые блюда убирай в холодильник в течение 2 часов; холодильник 0–5 °C.');
   return '<div class="safety">' + p.map(x => '<p>' + x + '</p>').join('') + '</div>';
@@ -577,10 +578,10 @@ function renderStats() {
 }
 
 /* ================= ЦЕЛИ ================= */
-const DS_CATS = [['all', 'Все'], ['b', 'Завтраки'], ['m', 'Обед и ужин'], ['s', 'Перекусы']];
+const DS_CATS = [['all', 'Все'], ['ua', '🇺🇦 Украинская'], ['ny', '🎄 Новогодние'], ['b', 'Завтраки'], ['m', 'Обед и ужин'], ['s', 'Перекусы']];
 function renderFind() {
   const q = ui.dsQ.trim().toLowerCase();
-  const list = DISHES.filter(d => (ui.dsCat === 'all' || d.cats.includes(ui.dsCat)) &&
+  const list = DISHES.filter(d => (ui.dsCat === 'all' || d.cats.includes(ui.dsCat) || (d.tags || []).includes(ui.dsCat)) &&
     (!q || d.n.toLowerCase().includes(q) || d.ing.some(([f]) => FOODS[f].n.toLowerCase().includes(q))));
   const cards = list.map(d => {
     const open = ui.dsOpen === d.id;
@@ -678,7 +679,7 @@ function randomPlan() {
   for (let di = 0; di < 7; di++) {
     const row = [];
     SLOTS.forEach(s => {
-      const pool = shuffle(DISHES.filter(d => d.cats.includes(s.cat) && !(d.tags || []).includes('treat'))), keep = Math.min(s.cat === 'm' ? 5 : s.cat === 'b' ? 4 : 3, Math.max(0, pool.length - 1));
+      const pool = shuffle(DISHES.filter(d => d.cats.includes(s.cat) && !(d.tags || []).includes('treat') && !(d.tags || []).includes('ny'))), keep = Math.min(s.cat === 'm' ? 5 : s.cat === 'b' ? 4 : 3, Math.max(0, pool.length - 1));
       const pick = pool.find(d => !recent[s.cat].includes(d.id) && !row.includes(d.id)) || pool[0];
       recent[s.cat].push(pick.id); while (recent[s.cat].length > keep) recent[s.cat].shift(); row.push(pick.id);
     });
