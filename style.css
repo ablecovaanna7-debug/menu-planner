@@ -419,3 +419,10 @@ button,.meal,.shop-item,.dish{transition:none}
 .ds-kc .ln.her{color:var(--her)}.ds-kc .ln.his{color:var(--his)}
 .ds-put{width:100%;height:44px}
 #viewFind{padding-bottom:96px}
+
+/* поля ввода: всегда читаемый текст в обеих темах */
+input,select,textarea{color:var(--text);-webkit-text-fill-color:var(--text);caret-color:var(--green)}
+input::placeholder,textarea::placeholder{color:var(--muted);-webkit-text-fill-color:var(--muted);opacity:1}
+input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px var(--card) inset}
+.sheet-tools input{background:var(--card);color:var(--text);height:44px;font-size:16px;outline:none}
+.sheet-tools input:focus{border-color:var(--green)}
