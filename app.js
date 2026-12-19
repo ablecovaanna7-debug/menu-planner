@@ -81,7 +81,7 @@ function defaults() {
   };
 }
 let S = defaults();
-const ui = {tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
+const ui = {dsQ: '', dsCat: 'all', dsOpen: '', dsDay: 0, dsSlot: 2, tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
             day: todayIdx(), slot: 0, period: 7, shopView: 'list', pickSlot: 0, buyDraft: null};
 
 function clampKcal(v, lo, hi) { v = Math.round(Number(v) || 0); return Math.min(hi || KCAL_MAX, Math.max(lo || KCAL_MIN, v)); }
@@ -125,7 +125,7 @@ function sanitize(raw) {
   o.cur = (!raw.cur || raw.cur === '₽') ? 'L' : String(raw.cur).slice(0, 4);
   o.sync = raw.sync && typeof raw.sync === 'object' && raw.sync.last && raw.sync.ts ? raw.sync : {last: {}, ts: {}, joined: false};
   o.mig = raw.mig && typeof raw.mig === 'object' ? raw.mig : {};
-  if (!o.mig.cinnabon1) { o.mig.cinnabon1 = 1; if (o.plan[6][2] === DEFAULT_PLAN_OLD_SUN_LUNCH) o.plan[6][2] = 'cinnabon'; }
+  if (!o.mig.cinnabon2) { o.mig.cinnabon2 = 1; o.plan[6][2] = 'cinnabon'; }
   o.v = 4;
   return o;
 }
@@ -577,6 +577,28 @@ function renderStats() {
 }
 
 /* ================= ЦЕЛИ ================= */
+const DS_CATS = [['all', 'Все'], ['b', 'Завтраки'], ['m', 'Обед и ужин'], ['s', 'Перекусы']];
+function renderFind() {
+  const q = ui.dsQ.trim().toLowerCase();
+  const list = DISHES.filter(d => (ui.dsCat === 'all' || d.cats.includes(ui.dsCat)) &&
+    (!q || d.n.toLowerCase().includes(q) || d.ing.some(([f]) => FOODS[f].n.toLowerCase().includes(q))));
+  const cards = list.map(d => {
+    const open = ui.dsOpen === d.id;
+    let more = '';
+    if (open) {
+      const sl = SLOTS.map((x, i) => '<button class="chip ' + (ui.dsSlot === i ? 'active' : '') + '" data-act="ds-slot" data-i="' + i + '">' + x.n + '</button>').join('');
+      const dy = DAY_NAMES.map((x, i) => '<button class="chip ' + (ui.dsDay === i ? 'active' : '') + '" data-act="ds-day" data-i="' + i + '">' + x + '</button>').join('');
+      const kc = ids().map(w => { const m = scaled(d.id, target(w, ui.dsDay, ui.dsSlot)); return '<div class="ln ' + pcl(w) + '">' + esc(nm(w)) + ' ' + m.kcal + ' ккал · Б' + m.p + ' Ж' + m.fat + ' У' + m.c + ' · ' + m.w + ' г</div>'; }).join('');
+      more = '<div class="ds-more"><div class="hint">Состав: ' + esc(d.ing.map(([f]) => FOODS[f].n.toLowerCase()).join(', ')) + '</div>' +
+        '<div class="chips" style="margin:8px 0">' + dy + '</div><div class="chips" style="margin:8px 0">' + sl + '</div>' + kc +
+        '<div class="btn-row"><button class="btn primary" data-act="ds-put" data-id="' + d.id + '">Поставить в меню: ' + DAY_NAMES[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase() + '</button></div></div>';
+    }
+    return '<div class="card ds-card"><button class="dish ' + (open ? 'sel' : '') + '" data-act="ds-open" data-id="' + d.id + '"><div class="thumb">' + art(d) + '</div><div style="min-width:0"><h4>' + esc(d.n) + '</h4>' + stockBadge(d) + '</div></button>' + more + '</div>';
+  }).join('') || '<div class="empty">Ничего не найдено.</div>';
+  $('#viewFind').innerHTML = '<div class="card"><h3>🔎 Поиск блюд</h3><input id="findQ" type="search" placeholder="Название или продукт" autocomplete="off" value="' + esc(ui.dsQ) + '">' +
+    '<div class="chips" style="margin-top:8px">' + DS_CATS.map(([k, n]) => '<button class="chip ' + (ui.dsCat === k ? 'active' : '') + '" data-act="ds-cat" data-c="' + k + '">' + n + '</button>').join('') + '</div>' +
+    '<div class="hint">Найдено блюд: ' + list.length + ' из ' + DISHES.length + '</div></div>' + cards;
+}
 function renderGoals() {
   const n = S.people.length;
   const people = S.people.map(p => '<div class="who-edit ' + pcl(p.id) + '"><div class="we-top"><span class="we-ic">' + icon(p.id) + '</span><input value="' + esc(p.name) + '" data-pname="' + p.id + '" maxlength="14" aria-label="Имя">' +
@@ -764,6 +786,11 @@ document.addEventListener('click', e => {
       try { if (inTG) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(txt)); break; } if (navigator.share) { navigator.share({text: txt + ' ' + link}).catch(() => {}); break; } } catch (e) {}
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Ссылка скопирована'), () => prompt('Ссылка-приглашение:', link)); break; }
     case 'fam-leave': ask('Выйти из семьи? Данные останутся на этом устройстве, но перестанут синхронизироваться.', famLeave); break;
+    case 'ds-open': ui.dsOpen = ui.dsOpen === el.dataset.id ? '' : el.dataset.id; renderFind(); break;
+    case 'ds-cat': ui.dsCat = el.dataset.c; ui.dsOpen = ''; renderFind(); break;
+    case 'ds-day': ui.dsDay = +el.dataset.i; renderFind(); break;
+    case 'ds-slot': ui.dsSlot = +el.dataset.i; renderFind(); break;
+    case 'ds-put': S.plan[ui.dsDay][ui.dsSlot] = el.dataset.id; save(); haptic('ok'); toast('Поставил: ' + DAY_FULL[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase()); renderFind(); break;
     case 'person-add': if (S.people.length < MAX_PEOPLE) { S.people.push({id: uid('p'), name: 'Человек ' + (S.people.length + 1), daily: 2000}); save(); render(); } break;
     case 'person-del': { const id = el.dataset.id; ask('Убрать «' + nm(id) + '» из списка? Записи о съеденном сохранятся, но показываться не будут.', () => { S.people = S.people.filter(p => p.id !== id); Object.keys(S.ov).forEach(k => { delete S.ov[k][id]; if (!Object.keys(S.ov[k]).length) delete S.ov[k]; }); save(); render(); }); break; }
     case 'period': ui.period = +el.dataset.n; renderStats(); break;
@@ -804,9 +831,9 @@ $('#dishSearch').addEventListener('input', e => { ui.query = e.target.value; ren
 /* ================= главный рендер ================= */
 function render() {
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
-  ['menu', 'shop', 'stats', 'goals'].forEach(t => { $('#view' + t[0].toUpperCase() + t.slice(1)).hidden = ui.tab !== t; });
+  ['menu', 'shop', 'find', 'stats', 'goals'].forEach(t => { $('#view' + t[0].toUpperCase() + t.slice(1)).hidden = ui.tab !== t; });
   $('#subtitle').textContent = S.people.map(p => p.name).join(' · ');
-  if (ui.tab === 'menu') renderMenu(); else if (ui.tab === 'shop') renderShop(); else if (ui.tab === 'stats') renderStats(); else renderGoals();
+  if (ui.tab === 'menu') renderMenu(); else if (ui.tab === 'shop') renderShop(); else if (ui.tab === 'find') renderFind(); else if (ui.tab === 'stats') renderStats(); else renderGoals();
   famUI();
   try { if (inTG) { (ui.tab === 'menu' && ui.detail && innerWidth < 960) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
 }
@@ -915,6 +942,7 @@ function famIncoming() {
   if (famValid(code) && code !== fam) ask('Войти в семью по приглашению? Меню, наличие и цены станут общими с этой семьёй.', () => famJoin(code));
 }
 setInterval(() => { if (document.visibilityState === 'visible') famSync(); }, 20000);
+document.addEventListener('input', e => { if (e.target && e.target.id === 'findQ') { ui.dsQ = e.target.value; const p = e.target.selectionStart; renderFind(); const n = $('#findQ'); n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') famSync(); });
 document.addEventListener('focusout', () => { if (famPending) setTimeout(() => { if (famPending && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { famPending = false; render(); } }, 50); });
 

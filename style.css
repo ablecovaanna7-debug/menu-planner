@@ -392,3 +392,5 @@ html{background:var(--bg)}
 button,.meal,.shop-item,.dish{transition:none}
 
 .fam-status{font-size:14px;color:var(--text2);margin:4px 0 8px}.fam-status.bad{color:#b91c1c}[data-theme=dark] .fam-status.bad{color:#fca5a5}
+
+.ds-card{padding:8px}.ds-card .dish{width:100%}.ds-more{padding:8px 4px 4px}#findQ{width:100%;box-sizing:border-box}
