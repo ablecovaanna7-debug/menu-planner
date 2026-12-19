@@ -8,6 +8,7 @@ const DISH = {};
 const rebuildDish = () => { Object.keys(DISH).forEach(k => delete DISH[k]); DISHES.forEach(d => { DISH[d.id] = d; }); };
 rebuildDish();
 const STORE_KEY = 'menuplanner.v4', OLD_KEY = 'menuplanner.v3';
+const DEFAULT_PLAN_OLD_SUN_LUNCH = 'chicken_potato_beans';
 const KCAL_MIN = 50, KCAL_MAX = 1500, MAX_PEOPLE = 6;
 const SHARES = [0.236, 0.108, 0.304, 0.081, 0.271];   // доли дневных ккал по приёмам
 const ICONS = ['🌸', '🔵', '🟢', '🟠', '🟣', '🔷'];
@@ -123,6 +124,8 @@ function sanitize(raw) {
   o.buys = Array.isArray(raw.buys) ? raw.buys.filter(b => b && b.id) : [];
   o.cur = (!raw.cur || raw.cur === '₽') ? 'L' : String(raw.cur).slice(0, 4);
   o.sync = raw.sync && typeof raw.sync === 'object' && raw.sync.last && raw.sync.ts ? raw.sync : {last: {}, ts: {}, joined: false};
+  o.mig = raw.mig && typeof raw.mig === 'object' ? raw.mig : {};
+  if (!o.mig.cinnabon1) { o.mig.cinnabon1 = 1; if (o.plan[6][2] === DEFAULT_PLAN_OLD_SUN_LUNCH) o.plan[6][2] = 'cinnabon'; }
   o.v = 4;
   return o;
 }
@@ -226,6 +229,7 @@ const dateOf = day => ymd(addDays(weekStart(), day));
 /* ---- цены ---- */
 const priceUnit = f => f === 'egg' ? 'шт' : (FOODS[f] && FOODS[f].ml ? 'л' : 'кг');
 function foodCost(f, g) {
+  f = pkey(f);
   const p = S.prices[f]; if (!p) return null;
   return f === 'egg' ? g / 55 * p : g / 1000 * p;
 }
@@ -236,7 +240,8 @@ function itemsCost(items) {
 }
 /* ---- наличие продуктов ---- */
 const hasPantry = () => Object.keys(S.pantry).length > 0;
-const pkey = f => f === 'chickenc' ? 'chicken' : f;
+const pkey = f => f === 'chickenc' ? 'chicken' : (FOODS[f] && FOODS[f].alias) || f;
+const shopKeys = () => Object.keys(FOODS).filter(k => FOODS[k].shop && !FOODS[k].alias);
 function dishStock(dish) {
   const need = [...new Set(dish.ing.map(i => pkey(i[0])))].filter(f => FOODS[f] && FOODS[f].shop);
   return {need, miss: need.filter(f => !S.pantry[f])};
@@ -405,7 +410,7 @@ function shopTotals() {
   const tot = {};
   S.shopDays.forEach(di => SLOTS.forEach((_, si) => ids().forEach(w => meal(di, si, w).items.forEach(it => {
     if (!FOODS[it.f].shop) return;
-    const f = it.f === 'chickenc' ? 'chicken' : it.f, g = it.f === 'chickenc' ? it.g / FOODS.chicken.cook : it.g;
+    const f = pkey(it.f), g = it.f === 'chickenc' ? it.g / FOODS.chicken.cook : it.g;
     const o = tot[f] || (tot[f] = {g: 0, by: {}}); o.g += g; o.by[w] = (o.by[w] || 0) + g;
   }))));
   return tot;
@@ -457,7 +462,7 @@ const buyUnit = f => f === 'egg' ? 'шт.' : (FOODS[f] && FOODS[f].ml ? 'мл' :
 function draftTotal(d) { const s = d.items.reduce((a, it) => a + (num(it.p) > 0 ? num(it.p) : 0), 0); return d.items.length ? s : (num(d.amt) > 0 ? num(d.amt) : 0); }
 function renderSpend(seg) {
   const d = ui.buyDraft || (ui.buyDraft = {d: today(), n: '', amt: '', items: []});
-  const foodOpts = sel => Object.keys(FOODS).filter(k => FOODS[k].shop).map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + FOODS[k].e + ' ' + esc(FOODS[k].n) + '</option>').join('');
+  const foodOpts = sel => shopKeys().map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + FOODS[k].e + ' ' + esc(FOODS[k].n) + '</option>').join('');
   const lines = d.items.map((it, i) => '<div class="bi"><select data-bi="' + i + ':f">' + foodOpts(it.f) + '</select>' +
     '<input type="number" inputmode="decimal" data-bi="' + i + ':q" placeholder="' + buyUnit(it.f) + '" value="' + esc(it.q) + '" aria-label="Количество, ' + buyUnit(it.f) + '">' +
     '<input type="number" inputmode="decimal" data-bi="' + i + ':p" placeholder="' + esc(S.cur) + '" value="' + esc(it.p) + '" aria-label="Сумма, ' + esc(S.cur) + '"><button class="link" data-act="bi-del" data-i="' + i + '" aria-label="Убрать">✕</button></div>').join('');
@@ -474,7 +479,7 @@ function renderSpend(seg) {
     '<div class="card">' + rows + '</div></div>';
 }
 function renderPantry(seg) {
-  const keys = Object.keys(FOODS).filter(k => FOODS[k].shop);
+  const keys = shopKeys();
   const groups = SHOP_ORDER.map(c => ({c, items: keys.filter(k => FOODS[k].shop === c && k !== 'chickenc')})).filter(g => g.items.length);
   const n = keys.filter(k => S.pantry[k]).length;
   $('#viewShop').innerHTML = '<div class="page"><h2>🛒 Покупки</h2>' + seg + '<p class="lead">Отметь, что уже есть дома. Эти продукты не попадут в список покупок, а блюда получат метку «всё есть» или «не хватает».</p>' +
@@ -484,7 +489,7 @@ function renderPantry(seg) {
     '<div class="btn-row"><button class="btn" data-act="pantry-all">Отметить всё</button><button class="btn" data-act="pantry-none">Очистить</button></div></div>';
 }
 function renderFoods(seg) {
-  const keys = Object.keys(FOODS).filter(k => FOODS[k].shop);
+  const keys = shopKeys();
   const groups = SHOP_ORDER.map(c => ({c, items: keys.filter(k => FOODS[k].shop === c)})).filter(g => g.items.length);
   const list = groups.map(g => '<div class="shop-group"><h3>' + g.c + '</h3>' + g.items.map(k => {
     const food = FOODS[k];
@@ -651,7 +656,7 @@ function randomPlan() {
   for (let di = 0; di < 7; di++) {
     const row = [];
     SLOTS.forEach(s => {
-      const pool = shuffle(DISHES.filter(d => d.cats.includes(s.cat))), keep = Math.min(s.cat === 'm' ? 5 : s.cat === 'b' ? 4 : 3, Math.max(0, pool.length - 1));
+      const pool = shuffle(DISHES.filter(d => d.cats.includes(s.cat) && !(d.tags || []).includes('treat'))), keep = Math.min(s.cat === 'm' ? 5 : s.cat === 'b' ? 4 : 3, Math.max(0, pool.length - 1));
       const pick = pool.find(d => !recent[s.cat].includes(d.id) && !row.includes(d.id)) || pool[0];
       recent[s.cat].push(pick.id); while (recent[s.cat].length > keep) recent[s.cat].shift(); row.push(pick.id);
     });
@@ -721,7 +726,7 @@ document.addEventListener('click', e => {
     case 'share-list': shareText(shopText()); break;
     case 'shopview': ui.shopView = el.dataset.v; renderShop(); window.scrollTo(0, 0); break;
     case 'to-spend': ui.shopView = 'spend'; ui.buyDraft = {d: today(), n: 'Продукты на ' + S.shopDays.map(i => DAY_NAMES[i]).join(', '), amt: '', items: []}; renderShop(); window.scrollTo(0, 0); break;
-    case 'bi-add': { const d = ui.buyDraft; const first = Object.keys(FOODS).find(k => FOODS[k].shop); d.items.push({f: first, q: '', p: ''}); renderShop(); break; }
+    case 'bi-add': { const d = ui.buyDraft; const first = shopKeys()[0]; d.items.push({f: first, q: '', p: ''}); renderShop(); break; }
     case 'bi-del': ui.buyDraft.items.splice(+el.dataset.i, 1); renderShop(); break;
     case 'buy-add': {
       const d = ui.buyDraft; if (!d) break;
@@ -746,7 +751,7 @@ document.addEventListener('click', e => {
       const id = el.dataset.id; delete S.custom[id]; delete S.prices[id];
       applyCustom(S.custom); S.plan = S.plan.map((row, di) => row.map((v, si) => DISH[v] ? v : DEFAULT_PLAN[di][si])); save(); render(); }); break;
     case 'pantry-toggle': { const f = el.dataset.f; S.pantry[f] ? delete S.pantry[f] : (S.pantry[f] = 1); haptic(); save(); renderShop(); break; }
-    case 'pantry-all': Object.keys(FOODS).filter(k => FOODS[k].shop).forEach(k => { S.pantry[k] = 1; }); save(); renderShop(); break;
+    case 'pantry-all': shopKeys().forEach(k => { S.pantry[k] = 1; }); save(); renderShop(); break;
     case 'pantry-none': S.pantry = {}; save(); renderShop(); break;
     case 'bought-to-pantry': Object.keys(S.checked).forEach(f => { S.pantry[f] = 1; }); S.checked = {}; save(); haptic('ok'); renderShop(); toast('Отмечено: есть дома'); break;
     case 'have-dish': dishStock(DISH[S.plan[ui.day][ui.slot]]).miss.forEach(f => { S.pantry[f] = 1; }); save(); haptic('ok'); render(); toast('Продукты добавлены в наличие'); break;
