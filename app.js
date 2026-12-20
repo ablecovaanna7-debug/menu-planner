@@ -58,7 +58,7 @@ function initTelegram() {
     try { tg.ready(); tg.expand(); } catch (e) {}
     try { if (tgAtLeast('7.7')) tg.disableVerticalSwipes(); } catch (e) {}
     try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
-    try { tg.BackButton.onClick(() => { ui.detail = false; render(); }); } catch (e) {}
+    try { tg.BackButton.onClick(() => { if (ui.tab === 'find' && ui.dsOpen) dsClose(); else { ui.detail = false; render(); } }); } catch (e) {}
   } else { matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme); }
   applyTheme();
 }
@@ -660,6 +660,7 @@ function renderStats() {
 
 /* ================= ЦЕЛИ ================= */
 const DS_CATS = [['all', 'Все'], ['ua', '🇺🇦 Украинская'], ['ny', '🎄 Новогодние'], ['b', 'Завтраки'], ['m', 'Обед и ужин'], ['s', 'Перекусы']];
+function dsClose() { viewChange(() => { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); syncBack(); }, '#viewFind'); }
 function dsDetail(d) {
   let more = '';
   {
@@ -893,8 +894,8 @@ document.addEventListener('click', e => {
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Ссылка скопирована'), () => prompt('Ссылка-приглашение:', link)); break; }
     case 'fam-leave': ask('Выйти из семьи? Данные останутся на этом устройстве, но перестанут синхронизироваться.', famLeave); break;
     case 'ds-more': ui.dsLimit += 40; renderFind(); break;
-    case 'ds-open': ui.dsY = window.scrollY; viewChange(() => { ui.dsOpen = el.dataset.id; ui.dsPlan = ''; ui.dsDone = ''; renderFind(); window.scrollTo(0, 0); }, '#viewFind'); break;
-    case 'ds-back': viewChange(() => { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); }, '#viewFind'); break;
+    case 'ds-open': ui.dsY = window.scrollY; try { history.pushState({ds: 1}, ''); } catch (e) {} viewChange(() => { ui.dsOpen = el.dataset.id; ui.dsPlan = ''; ui.dsDone = ''; renderFind(); window.scrollTo(0, 0); syncBack(); }, '#viewFind'); break;
+    case 'ds-back': try { if (history.state && history.state.ds) { history.back(); break; } } catch (e) {} dsClose(); break;
     case 'ds-cat': ui.dsCat = el.dataset.c; ui.dsOpen = ''; ui.dsLimit = 40; renderFind(); break;
     case 'ds-day': ui.dsDay = +el.dataset.i; ui.dsDone = ''; renderFind(); break;
     case 'ds-who': ui.dsWho = el.dataset.id; renderFind(); break;
@@ -909,7 +910,7 @@ document.addEventListener('click', e => {
     case 'reset-all': ask('Сбросить меню, цели, записи, наличие, цены и покупки?', () => { S = defaults(); applyCustom({}); save(); render(); }); break;
   }
 });
-window.addEventListener('popstate', () => { if (ui.detail) { ui.detail = false; render(); } });
+window.addEventListener('popstate', () => { if (ui.tab === 'find' && ui.dsOpen) { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); syncBack(); } else if (ui.detail) { ui.detail = false; render(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#sheet').hidden) closePicker();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.meal')) { e.preventDefault(); e.target.click(); }
@@ -1019,7 +1020,10 @@ function render() {
   $('#subtitle').textContent = S.people.map(p => p.name).join(' · ');
   if (ui.tab === 'menu') renderMenu(); else if (ui.tab === 'shop') renderShop(); else if (ui.tab === 'find') renderFind(); else if (ui.tab === 'stats') renderStats(); else renderGoals();
   famUI(); tickAll();
-  try { if (inTG) { (ui.tab === 'menu' && ui.detail && innerWidth < 960) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
+  syncBack();
+}
+function syncBack() {
+  try { if (inTG) { ((ui.tab === 'menu' && ui.detail && innerWidth < 960) || (ui.tab === 'find' && ui.dsOpen)) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
 }
 
 
