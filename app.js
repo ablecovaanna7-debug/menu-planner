@@ -273,8 +273,9 @@ const qty = (f, g) => Calc.fmtQty(FOODS[f], g);
 const hh = (f, g) => Calc.household(FOODS[f], g);
 const art = (dish, cls) => DishArt.art(dish, FOODS, cls);
 function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200);
+  const t = $('#toast'); t.textContent = msg; t.hidden = false; t.classList.remove('out'); void t.offsetWidth; t.classList.add('in');
+  clearTimeout(toast.t); clearTimeout(toast.h);
+  toast.t = setTimeout(() => { t.classList.remove('in'); t.classList.add('out'); toast.h = setTimeout(() => { t.hidden = true; }, 220); }, 2200);
 }
 function stepper(a, val, unit) {
   return '<div class="stepper"><button data-act="' + a.act + '" ' + a.data + ' data-d="-' + a.step + '" aria-label="Меньше">−</button>' +
@@ -726,13 +727,16 @@ function renderGoals() {
 function openPicker(slot) {
   ui.pickSlot = slot; ui.query = ''; $('#dishSearch').value = '';
   $('#sheetTitle').textContent = DAY_FULL[ui.day] + ' · ' + SLOTS[slot].n;
-  $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; renderPicker();
+  const sh = $('#sheet'); sh.classList.remove('closing'); sh.hidden = false; document.body.style.overflow = 'hidden';
+  $('#dishList').innerHTML = '';
+  requestAnimationFrame(() => { if (!sh.hidden) renderPicker(); });
   try { history.pushState({sheet: 1}, ''); } catch (e) {}
   syncBack();
 }
 function closePicker(fromPop) {
-  if (!fromPop) { try { if (history.state && history.state.sheet) { history.back(); return; } } catch (e) {} }
-  $('#sheet').hidden = true; document.body.style.overflow = ''; syncBack();
+  const sh = $('#sheet'); if (sh.hidden) return;
+  if (!fromPop) { try { if (history.state && history.state.sheet) { ui.skipPop = true; history.back(); } } catch (e) {} }
+  sh.hidden = true; document.body.style.overflow = ''; syncBack();
 }
 function goBack() {
   if (!$('#sheet').hidden) closePicker();
@@ -926,7 +930,7 @@ document.addEventListener('click', e => {
     case 'reset-all': ask('Сбросить меню, цели, записи, наличие, цены и покупки?', () => { S = defaults(); applyCustom({}); save(); render(); }); break;
   }
 });
-window.addEventListener('popstate', () => { if (!$('#sheet').hidden) closePicker(true); else if (ui.tab === 'find' && ui.dsOpen) { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); syncBack(); } else if (ui.detail) { ui.detail = false; render(); } });
+window.addEventListener('popstate', () => { if (ui.skipPop) { ui.skipPop = false; return; } if (!$('#sheet').hidden) closePicker(true); else if (ui.tab === 'find' && ui.dsOpen) { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); syncBack(); } else if (ui.detail) { ui.detail = false; render(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#sheet').hidden) closePicker();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.meal')) { e.preventDefault(); e.target.click(); }

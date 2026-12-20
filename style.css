@@ -787,3 +787,26 @@ html[data-theme] .icon-btn{background:radial-gradient(circle at 30% 15%,rgba(255
 html[data-theme=light] .icon-btn{background:radial-gradient(circle at 30% 15%,#fff,rgba(255,255,255,.7) 75%)}
 
 html[data-theme] .hero .hbtn:not(.main){color:#fff;background:radial-gradient(circle at 30% 15%,rgba(255,255,255,.22),rgba(0,0,0,.42) 80%);border-color:rgba(255,255,255,.35);text-shadow:0 1px 3px rgba(0,0,0,.4)}
+
+/* ===== выплывающие окна и тосты: стекло, мгновенный отклик ===== */
+.sheet-backdrop{background:rgba(5,8,14,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet-panel{animation:sheetUp .26s cubic-bezier(.2,.9,.25,1);will-change:transform;contain:layout paint}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet-panel::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:currentColor;opacity:.22;margin:8px auto 0;flex:none}
+html[data-theme] .sheet-panel{border:1px solid var(--gl-bd);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+html[data-theme=dark] .sheet-panel{background:linear-gradient(180deg,rgba(34,40,52,.98),rgba(16,20,28,.99))}
+html[data-theme=light] .sheet-panel{background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(240,246,250,.99))}
+html[data-theme] .sheet-tools input{border-radius:16px;background:var(--gl-in);border:1px solid var(--gl-bd)}
+html[data-theme] .dish{border-radius:20px}
+.toast{border-radius:999px!important;padding:12px 20px!important;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  background:linear-gradient(145deg,rgba(40,48,62,.92),rgba(20,26,36,.94))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 28px rgba(0,0,0,.35);opacity:0}
+.toast.in{animation:toastIn .24s cubic-bezier(.2,.9,.25,1) forwards}
+.toast.out{animation:toastOut .2s ease-in forwards}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes toastOut{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,10px)}}
+html[data-theme=light] .toast{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(236,244,250,.96))!important;color:#18241d!important;border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(30,60,90,.22)}
+@media (prefers-reduced-motion:reduce){.sheet-panel,.sheet-backdrop,.toast.in,.toast.out{animation:none}.toast{opacity:1}}
+
+.sheet-head h2{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] .sheet-head .icon-btn{width:40px;height:40px;border-radius:50%;flex:none;padding:0}
