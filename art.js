@@ -173,7 +173,7 @@
   };
 
   // градиенты и фильтры; P подставляется в id
-  const DEFS = P =>
+  const DEFS = (P, hq) =>
     '<defs>' +
     '<radialGradient id="' + P + '-rim" cx=".38" cy=".32" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1eee6"/><stop offset="1" stop-color="#d9d4c6"/></radialGradient>' +
     '<radialGradient id="' + P + '-well" cx=".5" cy=".55" r=".6"><stop offset=".7" stop-color="#f7f5ef"/><stop offset="1" stop-color="#dcd7c9"/></radialGradient>' +
@@ -215,13 +215,14 @@
     '<linearGradient id="' + P + '-fry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b060"/><stop offset="1" stop-color="#bf7a30"/></linearGradient>' +
     '<radialGradient id="' + P + '-borsch" cx=".45" cy=".4" r=".8"><stop offset="0" stop-color="#c63a3a"/><stop offset="1" stop-color="#8a1c2a"/></radialGradient>' +
     '<filter id="' + P + '-sh" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx=".5" dy="1.1" stdDeviation=".9" flood-color="#2a1a08" flood-opacity=".42"/></filter>' +
-    '<filter id="' + P + '-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
-    '<filter id="' + P + '-gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/></filter>' +
+    '<radialGradient id="' + P + '-ps" cx=".5" cy=".5" r=".5"><stop offset=".78" stop-color="#1a0f05" stop-opacity=".42"/><stop offset="1" stop-color="#1a0f05" stop-opacity="0"/></radialGradient>' +
+    (hq ? '<filter id="' + P + '-bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter>' +
+    '<filter id="' + P + '-gr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0"/></filter>' : '') +
     '</defs>';
 
   // синабон: свёрнутая булочка с кремом
   function cinnabon(P, rnd) {
-    let o = ell(52, 58, 29, 28, 0, '#000', '', .3).replace('<ellipse', '<ellipse filter="url(#' + P + '-bl)"');
+    let o = ell(52, 58, 29, 28, 0, '#000', '', .3);
     const bun = (cx, cy, R) => {
       let g = circ(cx, cy, R, 'url(#' + P + '-roll)', '#8c5722', .5);
       for (let k = 0; k < 3; k++) { const rr = R * (.82 - k * .26); g += '<path d="M' + f(cx - rr) + ',' + f(cy) + ' a' + f(rr) + ',' + f(rr) + ' 0 1 1 ' + f(rr * 1.2) + ',' + f(rr * .9) + '" fill="none" stroke="#7a3f14" stroke-width="' + f(1.3 - k * .25) + '" stroke-linecap="round" opacity=".7"/>'; }
@@ -235,8 +236,23 @@
     return o;
   }
 
+  const CACHE = new Map();
+  let defsIn = false;
+  function ensureDefs() {   // градиенты и фильтры лежат один раз на странице, а не в каждой картинке
+    if (defsIn || typeof document === 'undefined' || !document.body) return;
+    defsIn = true;
+    document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' + DEFS('g', true) + '</svg>');
+  }
   function art(dish, FOODS, cls) {
-    const P = 'a' + (++N);
+    const key = dish.id + '|' + (cls || '');
+    let raw = CACHE.get(key);
+    if (!raw) { raw = build(dish, FOODS, cls); CACHE.set(key, raw); }
+    ensureDefs();
+    return raw;
+  }
+  function build(dish, FOODS, cls) {
+    const hq = /hero/.test(cls || '');
+    const P = 'g';
     const rnd = mkRng(hash(dish.id));
     const skip = new Set(['oil', 'water', 'milk']);
     const hasWater = dish.ing.some(([f, g]) => f === 'water' && g >= 150);
@@ -260,14 +276,14 @@
       for (let i = 0; i < ring; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / ring + .3; pos.push([cx + Math.cos(a) * 25, cy + Math.sin(a) * 25, ring > 4 ? 1.2 : 1.5]); }
     }
     const order = parts.map((p, i) => ({p, i})).sort((a, b) => layer(a.p) - layer(b.p));
-    let o = '<svg viewBox="0 0 100 100" class="art ' + (cls || '') + '" role="img" aria-label="' + dish.n.replace(/"/g, '') + '" xmlns="http://www.w3.org/2000/svg">' + DEFS(P) +
+    let o = '<svg viewBox="0 0 100 100" class="art ' + (cls || '') + '" role="img" aria-label="' + dish.n.replace(/"/g, '') + '" xmlns="http://www.w3.org/2000/svg">' +
       // деревянный стол
       '<rect width="100" height="100" fill="url(#' + P + '-wood)"/>' +
       '<g opacity=".16" stroke="#6b4421" stroke-width=".5" fill="none">' + [8, 21, 36, 49, 63, 78, 91].map((y, i) => '<path d="M0,' + y + ' q25,' + (i % 2 ? 2 : -2) + ' 50,0 t50,0"/>').join('') + '</g>' +
-      '<rect width="100" height="100" filter="url(#' + P + '-gr)"/>' +
+      (hq ? '<rect width="100" height="100" filter="url(#' + P + '-gr)"/>' : '') +
       '<rect width="100" height="100" fill="url(#' + P + '-vig)"/>' +
       // тарелка
-      '<ellipse cx="53" cy="58" rx="42" ry="40" fill="#1a0f05" opacity=".38" filter="url(#' + P + '-bl)"/>' +
+      (hq ? '<ellipse cx="53" cy="58" rx="42" ry="40" fill="#1a0f05" opacity=".38" filter="url(#' + P + '-bl)"/>' : '<ellipse cx="53" cy="58" rx="46" ry="44" fill="url(#' + P + '-ps)"/>') +
       circ(cx, cy, 42, 'url(#' + P + '-rim)', '#cbc5b4', .6) +
       '<path d="M18,30 A38,38 0 0 1 52,12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>' +
       circ(cx, cy, 32.5, 'url(#' + P + '-well)', '#d4cfc0', .5);
@@ -275,7 +291,11 @@
     if (hasSauce) o += circ(cx, cy + 1, 27, 'url(#' + P + '-sauce)', '#9e2a18', .4) + hl(cx - 8, cy - 12, 10, 3, -25, .3);
     if (special) o += cinnabon(P, rnd);
     else if (emoji) o += '<text x="50" y="64" font-size="38" text-anchor="middle">' + emoji + '</text>';
-    else order.forEach(({p, i}) => { const [x, y, s] = pos[i]; o += '<g filter="url(#' + P + '-sh)">' + DRAW[p](x, y, s, rnd, P) + '</g>'; });
+    else {
+      let foods = '';
+      order.forEach(({p, i}) => { const [x, y, s] = pos[i]; foods += DRAW[p](x, y, s, rnd, P); });
+      o += '<g filter="url(#' + P + '-sh)">' + foods + '</g>';
+    }
     return o + '</svg>';
   }
   root.DishArt = {art};

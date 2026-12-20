@@ -81,7 +81,7 @@ function defaults() {
   };
 }
 let S = defaults();
-const ui = {focusOpen: true, dsQ: '', dsCat: 'all', dsOpen: '', dsDay: 0, dsSlot: 2, tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
+const ui = {dsLimit: 40, focusOpen: true, dsQ: '', dsCat: 'all', dsOpen: '', dsDay: 0, dsSlot: 2, tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
             day: todayIdx(), slot: 0, period: 7, shopView: 'list', pickSlot: 0, buyDraft: null};
 
 function clampKcal(v, lo, hi) { v = Math.round(Number(v) || 0); return Math.min(hi || KCAL_MAX, Math.max(lo || KCAL_MIN, v)); }
@@ -374,7 +374,7 @@ function focusToggle(force) {
     path.setAttribute('d', gooPath(W, H, t));
     wrap.style.height = ((H + FC_PAD) * (1 - sm(.2, 1, t))) + 'px';
     const c = sm(0, .38, t);
-    card.style.opacity = 1 - c; card.style.filter = c ? 'blur(' + f1(c * 8) + 'px)' : '';
+    card.style.opacity = 1 - c;
     if (pr < 1) focusAnim = requestAnimationFrame(step);
     else { focusAnim = 0; wrap.classList.remove('anim'); card.style.opacity = ''; card.style.filter = ''; fcLayout(); }
   };
@@ -664,7 +664,7 @@ function renderFind() {
   const q = ui.dsQ.trim().toLowerCase();
   const list = DISHES.filter(d => (ui.dsCat === 'all' || d.cats.includes(ui.dsCat) || (d.tags || []).includes(ui.dsCat)) &&
     (!q || d.n.toLowerCase().includes(q) || d.ing.some(([f]) => FOODS[f].n.toLowerCase().includes(q))));
-  const cards = list.map(d => {
+  const cards = list.slice(0, ui.dsLimit).map(d => {
     const open = ui.dsOpen === d.id;
     let more = '';
     if (open) {
@@ -679,7 +679,7 @@ function renderFind() {
   }).join('') || '<div class="empty">Ничего не найдено.</div>';
   $('#viewFind').innerHTML = '<div class="page"><h2>🔎 Поиск блюд</h2><div class="ds-head"><input id="findQ" type="search" placeholder="Название или продукт" autocomplete="off" value="' + esc(ui.dsQ) + '">' +
     '<div class="ds-cats">' + DS_CATS.map(([k, n]) => '<button class="chip ' + (ui.dsCat === k ? 'active' : '') + '" data-act="ds-cat" data-c="' + k + '">' + n + '</button>').join('') + '</div>' +
-    '<div class="ds-count">Найдено ' + list.length + ' из ' + DISHES.length + '</div></div><div class="ds-list">' + cards + '</div></div>';
+    '<div class="ds-count">Найдено ' + list.length + ' из ' + DISHES.length + '</div></div><div class="ds-list">' + cards + '</div>' + (list.length > ui.dsLimit ? '<button class="btn ds-more-btn" data-act="ds-more">Показать ещё ' + Math.min(40, list.length - ui.dsLimit) + '</button>' : '') + '</div>';
 }
 function renderGoals() {
   const n = S.people.length;
@@ -873,8 +873,9 @@ document.addEventListener('click', e => {
       try { if (inTG) { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(txt)); break; } if (navigator.share) { navigator.share({text: txt + ' ' + link}).catch(() => {}); break; } } catch (e) {}
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Ссылка скопирована'), () => prompt('Ссылка-приглашение:', link)); break; }
     case 'fam-leave': ask('Выйти из семьи? Данные останутся на этом устройстве, но перестанут синхронизироваться.', famLeave); break;
+    case 'ds-more': ui.dsLimit += 40; renderFind(); break;
     case 'ds-open': ui.dsOpen = ui.dsOpen === el.dataset.id ? '' : el.dataset.id; renderFind(); break;
-    case 'ds-cat': ui.dsCat = el.dataset.c; ui.dsOpen = ''; renderFind(); break;
+    case 'ds-cat': ui.dsCat = el.dataset.c; ui.dsOpen = ''; ui.dsLimit = 40; renderFind(); break;
     case 'ds-day': ui.dsDay = +el.dataset.i; renderFind(); break;
     case 'ds-slot': ui.dsSlot = +el.dataset.i; renderFind(); break;
     case 'ds-put': S.plan[ui.dsDay][ui.dsSlot] = el.dataset.id; save(); haptic('ok'); toast('Поставил: ' + DAY_FULL[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase()); renderFind(); break;
@@ -937,6 +938,7 @@ function syncPill(animate) {
   pillAt = to;
 }
 window.addEventListener('resize', () => syncPill(false));
+try { if (window.ResizeObserver) new ResizeObserver(() => syncPill(false)).observe(document.querySelector('.tabbar')); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => syncPill(false)); } catch (e) {}
 
 /* 2. переходы: старое размывается и гаснет, новое выезжает по очереди */
 let leaving = 0;
@@ -1102,7 +1104,7 @@ function famIncoming() {
   if (famValid(code) && code !== fam) ask('Войти в семью по приглашению? Меню, наличие и цены станут общими с этой семьёй.', () => famJoin(code));
 }
 setInterval(() => { if (document.visibilityState === 'visible') famSync(); }, 20000);
-document.addEventListener('input', e => { if (e.target && e.target.id === 'findQ') { ui.dsQ = e.target.value; const p = e.target.selectionStart; renderFind(); const n = $('#findQ'); n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'findQ') { ui.dsQ = e.target.value; ui.dsLimit = 40; const p = e.target.selectionStart; renderFind(); const n = $('#findQ'); n.focus(); try { n.setSelectionRange(p, p); } catch (x) {} } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') famSync(); });
 document.addEventListener('focusout', () => { if (famPending) setTimeout(() => { if (famPending && !/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { famPending = false; render(); } }, 50); });
 
