@@ -773,3 +773,17 @@ html[data-theme] .stepper button{border:1px solid rgba(255,255,255,.3);backgroun
 html[data-theme=light] .stepper button{background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.98),rgba(255,255,255,.6) 70%);border-color:currentColor;box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(30,60,90,.14)}
 html[data-theme] .stepper button:active{transform:scale(.92)}
 html[data-theme] .stepper label{background:var(--gl-in);border:1px solid var(--gl-bd);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+
+/* кнопки «назад», «другое блюдо», закрыть — в стеклянном стиле */
+html[data-theme] .hbtn,html[data-theme] .detail-bar button,html[data-theme] .sheet-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;color:var(--text);
+  background:radial-gradient(circle at 30% 15%,rgba(255,255,255,.26),rgba(255,255,255,.07) 75%);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html[data-theme] .hbtn.main{color:#fff;background:linear-gradient(145deg,rgba(75,224,116,.92),rgba(31,154,70,.92));border-color:rgba(160,255,190,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(40,190,100,.4)}
+html[data-theme=dark] .hbtn.main{color:#04210f}
+html[data-theme=light] .hbtn,html[data-theme=light] .detail-bar button,html[data-theme=light] .sheet-back{background:radial-gradient(circle at 30% 15%,rgba(255,255,255,.98),rgba(255,255,255,.7) 75%);border-color:rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(30,60,90,.16)}
+html[data-theme=light] .hbtn.main{background:linear-gradient(145deg,#3fcf68,#1f9d4d);border-color:rgba(255,255,255,.6)}
+html[data-theme] .hbtn .ic,html[data-theme] .sheet-back .ic{width:16px;height:16px}
+html[data-theme] .hbtn:active,html[data-theme] .detail-bar button:active,html[data-theme] .sheet-back:active{transform:scale(.95)}
+html[data-theme] .icon-btn{background:radial-gradient(circle at 30% 15%,rgba(255,255,255,.22),rgba(255,255,255,.05) 75%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 12px rgba(0,0,0,.15)}
+html[data-theme=light] .icon-btn{background:radial-gradient(circle at 30% 15%,#fff,rgba(255,255,255,.7) 75%)}
+
+html[data-theme] .hero .hbtn:not(.main){color:#fff;background:radial-gradient(circle at 30% 15%,rgba(255,255,255,.22),rgba(0,0,0,.42) 80%);border-color:rgba(255,255,255,.35);text-shadow:0 1px 3px rgba(0,0,0,.4)}
