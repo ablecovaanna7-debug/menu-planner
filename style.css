@@ -488,3 +488,13 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .tab-pill{will-change:left,width}
 
 .ds-more-btn{width:100%;margin:0 0 16px;height:44px}
+
+/* дни недели: одинаковый размер всех плиток, выбран любой день */
+.day-row button,.day-row button.today,.day-row button.active{height:64px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 4px 8px;line-height:1}
+.day-row button .dn{display:block;line-height:1}
+.day-row button small{margin:6px 0 0;line-height:1;font-size:14px}
+.day-row button.active,[data-theme=dark] .day-row button.active{padding:0 4px;justify-content:flex-start}
+.day-row button.active .dn{align-self:stretch;height:28px;margin:0 -4px;padding:0;display:flex;align-items:center;justify-content:center}
+.day-row button.active small,[data-theme=dark] .day-row button.active small{flex:1;margin:0;padding-bottom:8px;display:flex;align-items:center}
+.day-row button.today::after{bottom:6px}
+.day-row button.active.today::after{bottom:6px}
