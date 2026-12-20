@@ -698,3 +698,37 @@ h2 .emo .ic,h3 .emo .ic{width:1.1em;height:1.1em}
 [data-theme] .person .stepper button,[data-theme] .who-edit .stepper button{color:inherit}
 
 [data-theme] .seg{gap:6px}[data-theme] .seg button{flex:1;min-width:0;padding:10px 4px;font-size:13px;white-space:nowrap}
+
+/* ===== степпер: ровные круги, символы рисуются линиями, число по центру ===== */
+html[data-theme] .stepper,html[data-theme] .sum .stepper{display:flex;align-items:center;justify-content:center;gap:8px}
+html[data-theme] .stepper button,html[data-theme] .sum .stepper button,html[data-theme] .goal-cell .stepper button,html[data-theme] .g-who .stepper button{
+  position:relative;flex:none;width:36px;height:36px;min-width:36px;padding:0;border-radius:50%;font-size:0;line-height:0;color:inherit;display:block}
+html[data-theme] .stepper button::before,html[data-theme] .stepper button::after{content:'';position:absolute;left:50%;top:50%;background:currentColor;border-radius:2px;transform:translate(-50%,-50%)}
+html[data-theme] .stepper button::before{width:14px;height:2px}
+html[data-theme] .stepper button[data-d^="-"]::after{display:none}
+html[data-theme] .stepper button:not([data-d^="-"])::after{width:2px;height:14px}
+html[data-theme] .stepper label,html[data-theme] .sum .stepper label,html[data-theme] .goal-cell .stepper label,html[data-theme] .g-who .stepper label{
+  display:flex;align-items:center;justify-content:center;gap:4px;height:36px;min-width:64px;padding:0 12px;border-radius:18px;box-sizing:border-box}
+html[data-theme] .stepper input,html[data-theme] .sum .stepper input,html[data-theme] .goal-cell .stepper input,html[data-theme] .g-who .stepper input{
+  width:4ch;min-width:0;height:100%;padding:0;margin:0;text-align:center;line-height:36px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+html[data-theme] .stepper span{line-height:1}
+html[data-theme] .goal-cell .stepper button{width:30px;height:30px;min-width:30px}
+html[data-theme] .goal-cell .stepper label{height:30px;min-width:52px;padding:0 6px}
+html[data-theme] .goal-cell .stepper input{line-height:30px;font-size:16px}
+
+html[data-theme] .day-row button,html[data-theme] .day-row button.today,html[data-theme] .day-row button.active,html[data-theme] .day-row button.active.today{padding:0 4px;justify-content:center}
+html[data-theme] .day-row button.today::after,html[data-theme] .day-row button.active.today::after{bottom:5px}
+
+/* символы +/− одним слоем (::after занят эффектом нажатия) */
+html[data-theme] .stepper button::after{display:none!important}
+html[data-theme] .stepper button::before{content:'';position:absolute;inset:0;width:auto;height:auto;transform:none;border-radius:0;
+  background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 14px no-repeat}
+html[data-theme] .stepper button[data-d^="-"]::before{background:linear-gradient(currentColor,currentColor) center/14px 2px no-repeat}
+html[data-theme] .sum .stepper{gap:6px}
+html[data-theme] .sum .stepper button{width:32px;height:32px;min-width:32px}
+html[data-theme] .sum .stepper label{height:32px;min-width:0;padding:0 6px}
+html[data-theme] .sum .stepper input{width:4.6ch;line-height:32px;font-size:17px}
+html[data-theme] .stepper input{width:4.6ch}
+
+html[data-theme] .meal .swap{display:inline-flex;width:auto;max-width:100%;white-space:nowrap;justify-content:flex-start;gap:8px;padding:8px 12px;font-size:13px}
+html[data-theme] .meal .swap span[aria-hidden]{margin-left:2px}
