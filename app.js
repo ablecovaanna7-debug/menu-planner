@@ -58,7 +58,7 @@ function initTelegram() {
     try { tg.ready(); tg.expand(); } catch (e) {}
     try { if (tgAtLeast('7.7')) tg.disableVerticalSwipes(); } catch (e) {}
     try { tg.onEvent('themeChanged', applyTheme); } catch (e) {}
-    try { tg.BackButton.onClick(() => { if (ui.tab === 'find' && ui.dsOpen) dsClose(); else { ui.detail = false; render(); } }); } catch (e) {}
+    try { tg.BackButton.onClick(goBack); } catch (e) {}
   } else { matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme); }
   applyTheme();
 }
@@ -724,8 +724,19 @@ function openPicker(slot) {
   ui.pickSlot = slot; ui.query = ''; $('#dishSearch').value = '';
   $('#sheetTitle').textContent = DAY_FULL[ui.day] + ' · ' + SLOTS[slot].n;
   $('#sheet').hidden = false; document.body.style.overflow = 'hidden'; renderPicker();
+  try { history.pushState({sheet: 1}, ''); } catch (e) {}
+  syncBack();
 }
-function closePicker() { $('#sheet').hidden = true; document.body.style.overflow = ''; }
+function closePicker(fromPop) {
+  if (!fromPop) { try { if (history.state && history.state.sheet) { history.back(); return; } } catch (e) {} }
+  $('#sheet').hidden = true; document.body.style.overflow = ''; syncBack();
+}
+function goBack() {
+  if (!$('#sheet').hidden) closePicker();
+  else if (ui.tab === 'find' && ui.dsOpen) dsClose();
+  else if (ui.tab === 'menu' && ui.detail) { ui.detail = false; render(); window.scrollTo(0, 0); }
+  else if (ui.tab !== 'menu') { ui.tab = 'menu'; render(); window.scrollTo(0, 0); }
+}
 function pickerList() {
   const cat = SLOTS[ui.pickSlot].cat, q = ui.query.trim().toLowerCase();
   let l = DISHES.filter(d => ui.filter === 'all' || d.cats.includes(cat));
@@ -912,7 +923,7 @@ document.addEventListener('click', e => {
     case 'reset-all': ask('Сбросить меню, цели, записи, наличие, цены и покупки?', () => { S = defaults(); applyCustom({}); save(); render(); }); break;
   }
 });
-window.addEventListener('popstate', () => { if (ui.tab === 'find' && ui.dsOpen) { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); syncBack(); } else if (ui.detail) { ui.detail = false; render(); } });
+window.addEventListener('popstate', () => { if (!$('#sheet').hidden) closePicker(true); else if (ui.tab === 'find' && ui.dsOpen) { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); syncBack(); } else if (ui.detail) { ui.detail = false; render(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('#sheet').hidden) closePicker();
   if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.meal')) { e.preventDefault(); e.target.click(); }
@@ -1025,7 +1036,7 @@ function render() {
   syncBack();
 }
 function syncBack() {
-  try { if (inTG) { ((ui.tab === 'menu' && ui.detail && innerWidth < 960) || (ui.tab === 'find' && ui.dsOpen)) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
+  try { if (inTG) { (!$('#sheet').hidden || ui.tab !== 'menu' || (ui.detail && innerWidth < 960)) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
 }
 
 
