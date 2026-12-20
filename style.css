@@ -615,3 +615,42 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 [data-theme=dark] .day-row button.active .dn{height:auto;margin:0;padding:0;display:block;align-self:auto}
 [data-theme=dark] .day-row button.active small{flex:none;margin:6px 0 0;padding:0;display:block}
 [data-theme=dark] .day-row button.active{justify-content:center;padding:0 4px 8px}
+
+/* ================= СТЕКЛЯННЫЙ СТИЛЬ (светлая тема) ================= */
+[data-theme=light] body{background:
+  radial-gradient(60% 40% at 6% 0%,rgba(110,160,255,.28),transparent 70%),
+  radial-gradient(50% 36% at 100% 20%,rgba(230,140,220,.24),transparent 70%),
+  radial-gradient(60% 40% at 0% 80%,rgba(120,220,160,.22),transparent 70%),#f2f5fb;background-attachment:fixed}
+[data-theme=light]{--card:rgba(255,255,255,.7);--line:rgba(20,40,70,.1);--green:#1f9d4d;--green-dark:#16793a;--green-soft:rgba(31,157,77,.12)}
+[data-theme=light] .logo{background:linear-gradient(145deg,#37d160,#16933f);box-shadow:0 6px 16px rgba(40,180,90,.3)}
+[data-theme=light] .icon-btn{background:rgba(255,255,255,.7);border:1px solid rgba(20,40,70,.1);border-radius:14px;width:40px;height:40px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+[data-theme=light] .top-actions{gap:8px}
+[data-theme=light] .brand h1{font-size:20px;white-space:nowrap}
+[data-theme=light] .day-row button{background:rgba(255,255,255,.7);border:1px solid rgba(20,40,70,.1);border-radius:14px}
+[data-theme=light] .day-row button.active{background:linear-gradient(160deg,#4be074,#1f9a46);border-color:rgba(30,150,70,.6);color:#04210f;box-shadow:0 6px 18px rgba(40,200,100,.35)}
+[data-theme=light] .day-row button.active .dn{background:none;color:#04210f;height:auto;margin:0;padding:0;display:block;align-self:auto}
+[data-theme=light] .day-row button.active small{color:#04210f;flex:none;margin:6px 0 0;padding:0;display:block}
+[data-theme=light] .day-row button.active{justify-content:center;padding:0 4px 8px}
+[data-theme=light] .fc-card{overflow:hidden;background:linear-gradient(135deg,#2c8a55,#0f3a2c 75%);border:1px solid rgba(60,200,110,.4);box-shadow:0 10px 26px rgba(20,80,50,.25)}
+[data-theme=light] .fc-art{display:block;position:absolute;right:0;top:0;bottom:0;width:46%;pointer-events:none;-webkit-mask-image:radial-gradient(circle at 62% 50%,#000 38%,transparent 70%);mask-image:radial-gradient(circle at 62% 50%,#000 38%,transparent 70%)}
+[data-theme=light] .fc-art svg{width:100%;height:100%;display:block}
+[data-theme=light] .fc-title,[data-theme=light] .fc-chips,[data-theme=light] .fc-top{position:relative}
+[data-theme=light] .fc-title{max-width:62%}[data-theme=light] .fc-chips{max-width:64%}
+[data-theme=light] .sum{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+[data-theme=light] .sum.her{background:linear-gradient(145deg,rgba(255,200,222,.8),rgba(255,235,243,.8));border:1px solid rgba(220,90,140,.28);color:#b02a56}
+[data-theme=light] .sum.his{background:linear-gradient(145deg,rgba(195,215,255,.85),rgba(232,240,255,.85));border:1px solid rgba(70,110,220,.28);color:#2552a8}
+[data-theme=light] .sum .stepper button{background:rgba(255,255,255,.7);border:1px solid currentColor;border-radius:50%;width:32px;height:32px;color:inherit}
+[data-theme=light] .sum .stepper label{background:rgba(255,255,255,.8);border:1px solid rgba(20,40,70,.1);color:#18241d}
+[data-theme=light] .meal{background:rgba(255,255,255,.72);border:1px solid rgba(20,40,70,.09);border-radius:22px;box-shadow:0 8px 24px rgba(30,50,90,.08);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);grid-template-columns:96px minmax(0,1fr)}
+[data-theme=light] .meal.sel{border-color:rgba(31,157,77,.6);box-shadow:0 0 0 1px rgba(31,157,77,.25),0 8px 24px rgba(30,50,90,.08)}
+[data-theme=light] .thumb{width:96px;height:96px;border-radius:16px}
+[data-theme=light] .meal .m-top .tm{background:rgba(20,40,70,.06);border:1px solid rgba(20,40,70,.1);border-radius:12px;padding:3px 10px;color:var(--text);text-transform:none;letter-spacing:0}
+[data-theme=light] .pill{display:inline-flex;align-items:center;border-radius:12px;padding:6px 10px;font-size:13px}
+[data-theme=light] .pill.her{background:rgba(236,80,140,.14);color:#b02a56;border:1px solid rgba(220,90,140,.2)}
+[data-theme=light] .pill.his{background:rgba(70,120,240,.14);color:#2552a8;border:1px solid rgba(70,110,220,.2)}
+[data-theme=light] .swap{background:rgba(20,40,70,.06);border:1px solid rgba(20,40,70,.1);color:var(--text);border-radius:12px;padding:8px 12px;font-size:13px}
+[data-theme=light] .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(20,40,70,.1);border-radius:26px;padding:8px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 10px 30px rgba(30,50,90,.18);max-width:1076px;margin:0 auto}
+[data-theme=light] .tab-pill{background:rgba(31,157,77,.14);border:1px solid rgba(31,157,77,.4);border-radius:18px}
+[data-theme=light] .tabbar button{color:#5d6b78}
+[data-theme=light] .tabbar button.active{color:#16793a}
+[data-theme=light] #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
