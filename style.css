@@ -451,3 +451,17 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .day-row button.active small,[data-theme=dark] .day-row button.active small{color:#0f2e26;opacity:1;margin-top:4px}
 .day-row button.today::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#ef6a5b}
 .day-row button.today{padding-bottom:12px}
+
+/* ===== анимации ===== */
+.tabbar button{position:relative;z-index:1}
+.tabbar button.active,[data-theme=dark] .tabbar button.active{background:none}
+.tab-pill{position:absolute;left:0;top:0;width:0;height:0;border-radius:12px;background:var(--green-soft);z-index:0;pointer-events:none}
+[data-theme=dark] .tab-pill{background:rgba(94,234,212,.16)}
+.view,#menuGrid{transition:opacity .13s ease,filter .13s ease}
+.view.leaving,#menuGrid.leaving{opacity:0;filter:blur(6px)}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes stIn{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+  .stg{animation:stIn .44s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
+  @keyframes tapDot{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.2);opacity:0}}
+  .tap-dot{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(128,128,128,.34);pointer-events:none;z-index:9999;animation:tapDot .5s ease-out forwards}
+}

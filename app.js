@@ -298,7 +298,7 @@ function renderDaySummary() {
     const e = eatenDay(date, w);
     return '<div class="sum ' + pcl(w) + '"><div class="who">' + icon(w) + ' ' + esc(nm(w)) + '</div><div class="goal-lbl">Цель на день, ккал</div>' +
       stepper({act: 'daily', data: 'data-who="' + w + '"', step: 50, input: 'data-daily="' + w + '" aria-label="Цель ' + esc(nm(w)) + ', ккал"'}, person(w).daily, '') +
-      '<div class="eaten">' + (e.n ? 'Съедено: <b>' + fmt(e.k) + '</b> ккал' : 'Пока ничего не записано') + '</div></div>';
+      '<div class="eaten">' + (e.n ? 'Съедено: <b data-tick="' + Math.round(e.k) + '" data-tkey="eat-' + w + '">' + fmt(e.k) + '</b> ккал' : 'Пока ничего не записано') + '</div></div>';
   }).join('') + '</div>';
 }
 
@@ -324,7 +324,7 @@ function focusHTML() {
   const {date, i, label, logged} = focusInfo(), dish = DISH[S.plan[ui.day][i]], sl = SLOTS[i];
   const done = ids().every(w => getEntry(date, i, w));
   return '<button class="fc-x" data-act="focus-toggle" aria-label="Свернуть">✕</button>' +
-    '<div class="fc-top"><span class="fc-label"><i></i>' + label + '</span><span class="fc-count"><b>' + logged + '</b> из ' + SLOTS.length + ' записано</span></div>' +
+    '<div class="fc-top"><span class="fc-label"><i></i>' + label + '</span><span class="fc-count"><b data-tick="' + logged + '" data-tkey="fc-logged">' + logged + '</b> из ' + SLOTS.length + ' записано</span></div>' +
     '<div class="fc-title">' + esc(dish.n) + '</div>' +
     '<div class="fc-chips"><span class="fc-chip lime">' + (done ? '✓ Записано' : sl.n) + '</span><span class="fc-chip">' + sl.t + '</span>' +
     ids().map(w => '<span class="fc-chip">' + esc(nm(w)) + ' ' + meal(ui.day, i, w).kcal + ' ккал</span>').join('') + '</div>';
@@ -798,14 +798,17 @@ document.addEventListener('click', e => {
   const a = el.dataset.act, D = Number(el.dataset.d), who = el.dataset.who;
   switch (a) {
     case 'theme': { const dark = document.documentElement.dataset.theme === 'dark'; try { localStorage.setItem(THEME_KEY, dark ? 'light' : 'dark'); } catch (e) {} applyTheme(); haptic(); break; }
-    case 'tab': ui.tab = el.dataset.tab; haptic(); render(); window.scrollTo(0, 0); break;
+    case 'tab': { if (ui.tab === el.dataset.tab) { window.scrollTo({top: 0, behavior: 'smooth'}); break; }
+      const nt = el.dataset.tab; haptic();
+      document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === nt)); syncPill(true);
+      viewChange(() => { ui.tab = nt; render(); window.scrollTo(0, 0); }); break; }
     case 'week': ui.weekOff += D; ui.detail = false; render(); break;
-    case 'day': { const same = +el.dataset.i === ui.day && !ui.detail; ui.day = +el.dataset.i; ui.detail = false; haptic(); if (same) { focusToggle(); break; } render(); break; }
+    case 'day': { const same = +el.dataset.i === ui.day && !ui.detail; ui.day = +el.dataset.i; ui.detail = false; haptic(); if (same) { focusToggle(); break; } render(); stagger($('#mealList')); break; }
     case 'focus-toggle': focusToggle(); haptic(); break;
-    case 'focus-open': ui.slot = +el.dataset.i; ui.detail = true; try { history.pushState({d: 1}, ''); } catch (e) {} haptic(); render(); window.scrollTo(0, 0); break;
-    case 'slot': ui.slot = +el.dataset.i; ui.detail = true; try { history.pushState({d: 1}, ''); } catch (e) {} haptic(); render(); window.scrollTo(0, 0); break;
+    case 'focus-open': { const si = +el.dataset.i; haptic(); viewChange(() => { ui.slot = si; ui.detail = true; try { history.pushState({d: 1}, ''); } catch (e) {} render(); window.scrollTo(0, 0); }, '#menuGrid', '#menuGrid'); break; }
+    case 'slot': { const si = +el.dataset.i; haptic(); viewChange(() => { ui.slot = si; ui.detail = true; try { history.pushState({d: 1}, ''); } catch (e) {} render(); window.scrollTo(0, 0); }, '#menuGrid', '#menuGrid'); break; }
     case 'swap': ui.slot = +el.dataset.i; renderMealList(); openPicker(ui.slot); break;
-    case 'back': ui.detail = false; try { if (history.state && history.state.d) history.back(); } catch (e) {} render(); window.scrollTo(0, 0); break;
+    case 'back': viewChange(() => { ui.detail = false; try { if (history.state && history.state.d) history.back(); } catch (e) {} render(); window.scrollTo(0, 0); }, '#menuGrid', '#menuGrid'); break;
     case 'pick': openPicker(ui.slot); break;
     case 'close-sheet': closePicker(); break;
     case 'filter': ui.filter = el.dataset.filter; renderPicker(); break;
@@ -911,12 +914,85 @@ document.addEventListener('input', e => {
 $('#dishSearch').addEventListener('input', e => { ui.query = e.target.value; renderPicker(); });
 
 /* ================= главный рендер ================= */
+
+/* ================= анимации (только движение) ================= */
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 1. «капля» активной вкладки: тянется к новой вкладке, потом стягивается */
+let pillAt = null;
+function syncPill(animate) {
+  const bar = document.querySelector('.tabbar'), pill = bar && bar.querySelector('.tab-pill'), b = bar && bar.querySelector('button.active');
+  if (!pill || !b) return;
+  const to = {l: b.offsetLeft, w: b.offsetWidth, t: b.offsetTop, h: b.offsetHeight};
+  const put = (l, w, ms, ease) => { pill.style.transition = ms ? 'left ' + ms + 'ms ' + ease + ', width ' + ms + 'ms ' + ease : 'none'; pill.style.left = l + 'px'; pill.style.width = w + 'px'; };
+  pill.style.top = to.t + 'px'; pill.style.height = to.h + 'px';
+  if (!animate || REDUCE || !pillAt) { put(to.l, to.w, 0); }
+  else {
+    const l = Math.min(pillAt.l, to.l), r = Math.max(pillAt.l + pillAt.w, to.l + to.w);
+    put(l, r - l, 150, 'cubic-bezier(.4,0,.2,1)');
+    clearTimeout(pill._t);
+    pill._t = setTimeout(() => put(to.l, to.w, 260, 'cubic-bezier(.3,1.25,.5,1)'), 140);
+  }
+  pillAt = to;
+}
+window.addEventListener('resize', () => syncPill(false));
+
+/* 2. переходы: старое размывается и гаснет, новое выезжает по очереди */
+let leaving = 0;
+const STG = '.week-nav,.day-row,.focus-wrap,.day-summary .sum,.meal,.card,.ds-head,.ds-item,.hero,.detail-bar,.total-card,.seg,.chips,.shop-item,.log-box,.empty';
+function stagger(root) {
+  if (REDUCE || !root) return;
+  const all = [...root.querySelectorAll(STG)].filter(e => e.offsetParent !== null);
+  const els = all.filter(e => !all.some(o => o !== e && o.contains(e))).slice(0, 16);
+  els.forEach((e, i) => {
+    e.style.setProperty('--i', i);
+    e.classList.add('stg');
+    setTimeout(() => { e.classList.remove('stg'); e.style.removeProperty('--i'); }, 440 + i * 45 + 80);
+  });
+}
+function viewChange(fn, rootSel, keepOld) {
+  if (REDUCE) { fn(); return; }
+  if (leaving) { clearTimeout(leaving); }
+  const old = document.querySelector(keepOld || '.view:not([hidden])');
+  if (old) old.classList.add('leaving');
+  leaving = setTimeout(() => {
+    leaving = 0;
+    if (old) old.classList.remove('leaving');
+    fn();
+    stagger(document.querySelector(rootSel || '.view:not([hidden])'));
+  }, 130);
+}
+/* 3. кольцо касания */
+document.addEventListener('pointerdown', e => {
+  if (REDUCE || !e.target.closest) return;
+  if (!e.target.closest('button,.meal,.shop-item,.dish,.ds-row,.fc-card,.chip,[data-act]')) return;
+  const d = document.createElement('div'); d.className = 'tap-dot';
+  d.style.left = e.clientX + 'px'; d.style.top = e.clientY + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 560);
+}, {passive: true});
+/* 4. числа «набегают» */
+const tickPrev = new Map();
+function tickAll() {
+  document.querySelectorAll('[data-tick]').forEach(el => {
+    const to = +el.dataset.tick, key = el.dataset.tkey || '';
+    const from = tickPrev.has(key) ? tickPrev.get(key) : to;
+    tickPrev.set(key, to);
+    if (REDUCE || from === to || el._tk) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), dur = 650; el._tk = 1;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step); else el._tk = 0;
+    };
+    requestAnimationFrame(step);
+  });
+}
 function render() {
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
+  syncPill(false);
   ['menu', 'shop', 'find', 'stats', 'goals'].forEach(t => { $('#view' + t[0].toUpperCase() + t.slice(1)).hidden = ui.tab !== t; });
   $('#subtitle').textContent = S.people.map(p => p.name).join(' · ');
   if (ui.tab === 'menu') renderMenu(); else if (ui.tab === 'shop') renderShop(); else if (ui.tab === 'find') renderFind(); else if (ui.tab === 'stats') renderStats(); else renderGoals();
-  famUI();
+  famUI(); tickAll();
   try { if (inTG) { (ui.tab === 'menu' && ui.detail && innerWidth < 960) ? tg.BackButton.show() : tg.BackButton.hide(); } } catch (e) {}
 }
 
