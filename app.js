@@ -81,7 +81,7 @@ function defaults() {
   };
 }
 let S = defaults();
-const ui = {dsQ: '', dsCat: 'all', dsOpen: '', dsDay: 0, dsSlot: 2, tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
+const ui = {focusOpen: true, dsQ: '', dsCat: 'all', dsOpen: '', dsDay: 0, dsSlot: 2, tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
             day: todayIdx(), slot: 0, period: 7, shopView: 'list', pickSlot: 0, buyDraft: null};
 
 function clampKcal(v, lo, hi) { v = Math.round(Number(v) || 0); return Math.min(hi || KCAL_MAX, Math.max(lo || KCAL_MIN, v)); }
@@ -302,6 +302,85 @@ function renderDaySummary() {
   }).join('') + '</div>';
 }
 
+
+/* ===== «Фокус сейчас»: тёмная карточка, которая сворачивается жидкой перетяжкой ===== */
+let focusAnim = 0;
+const FC_PAD = 12, FC_R = 20;
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function focusInfo() {
+  const date = dateOf(ui.day), isToday = date === today();
+  const logged = SLOTS.filter((_, si) => ids().some(w => getEntry(date, si, w))).length;
+  let i = 0, label = 'План дня';
+  if (isToday) {
+    const d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
+    const tm = SLOTS.map(x => +x.t.slice(0, 2) * 60 + +x.t.slice(3));
+    i = SLOTS.findIndex((_, si) => tm[si] + 120 >= mins && !ids().every(w => getEntry(date, si, w)));
+    if (i < 0) i = SLOTS.length - 1;
+    label = tm[i] <= mins ? 'Сейчас' : 'Дальше';
+  }
+  return {date, i, label, logged};
+}
+function focusHTML() {
+  const {date, i, label, logged} = focusInfo(), dish = DISH[S.plan[ui.day][i]], sl = SLOTS[i];
+  const done = ids().every(w => getEntry(date, i, w));
+  return '<button class="fc-x" data-act="focus-toggle" aria-label="Свернуть">✕</button>' +
+    '<div class="fc-top"><span class="fc-label"><i></i>' + label + '</span><span class="fc-count"><b>' + logged + '</b> из ' + SLOTS.length + ' записано</span></div>' +
+    '<div class="fc-title">' + esc(dish.n) + '</div>' +
+    '<div class="fc-chips"><span class="fc-chip lime">' + (done ? '✓ Записано' : sl.n) + '</span><span class="fc-chip">' + sl.t + '</span>' +
+    ids().map(w => '<span class="fc-chip">' + esc(nm(w)) + ' ' + meal(ui.day, i, w).kcal + ' ккал</span>').join('') + '</div>';
+}
+function fcLayout() {
+  const wrap = $('#focusWrap'); if (!wrap || focusAnim) return;
+  const card = wrap.querySelector('.fc-card');
+  wrap.classList.toggle('closed', !ui.focusOpen);
+  wrap.style.height = ui.focusOpen && card ? (card.offsetHeight + FC_PAD) + 'px' : '0px';
+}
+function renderFocus() {
+  const wrap = $('#focusWrap'); if (!wrap || focusAnim) return;
+  const i = focusInfo().i;
+  wrap.innerHTML = '<svg class="fc-bg" aria-hidden="true"><path/></svg><div class="fc-card" data-act="focus-open" data-i="' + i + '" role="button" tabindex="0">' + focusHTML() + '</div>';
+  fcLayout();
+}
+function gooPath(W, H, t) {
+  const base = H / 2 * (1 - Math.pow(t, 1.2));
+  if (base < .6) return '';
+  const yc = H / 2 * (1 - .85 * t), p = sm(.1, .7, t), R = Math.min(FC_R, base), N = 72, top = [], bot = [];
+  for (let k = 0; k <= N; k++) {
+    const x = W * k / N, dx = Math.abs(x - W / 2), ds = Math.max(0, dx - (W / 2 - R));
+    let th = base - R + Math.sqrt(Math.max(0, R * R - ds * ds));
+    const u = (x - W / 2) / (W * .16);
+    th *= 1 - p * Math.exp(-u * u);
+    if (th < .3) th = 0;
+    top.push(f1(x) + ',' + f1(yc - th)); bot.push(f1(x) + ',' + f1(yc + th));
+  }
+  return 'M' + top.join(' L') + ' L' + bot.reverse().join(' L') + ' Z';
+}
+function focusToggle(force) {
+  const wrap = $('#focusWrap'); if (!wrap || focusAnim) return;
+  const card = wrap.querySelector('.fc-card'), path = wrap.querySelector('.fc-bg path'), svg = wrap.querySelector('.fc-bg');
+  if (!card) return;
+  const opening = typeof force === 'boolean' ? force : !ui.focusOpen;
+  if (opening === ui.focusOpen) return;
+  ui.focusOpen = opening;
+  const H = card.offsetHeight, W = wrap.clientWidth;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) { fcLayout(); return; }
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  wrap.classList.remove('closed'); wrap.classList.add('anim');
+  const t0 = performance.now(), dur = 760;
+  const step = now => {
+    const pr = Math.min(1, (now - t0) / dur), e = pr < .5 ? 4 * pr * pr * pr : 1 - Math.pow(-2 * pr + 2, 3) / 2;
+    const t = opening ? 1 - e : e;
+    path.setAttribute('d', gooPath(W, H, t));
+    wrap.style.height = ((H + FC_PAD) * (1 - sm(.2, 1, t))) + 'px';
+    const c = sm(0, .38, t);
+    card.style.opacity = 1 - c; card.style.filter = c ? 'blur(' + f1(c * 8) + 'px)' : '';
+    if (pr < 1) focusAnim = requestAnimationFrame(step);
+    else { focusAnim = 0; wrap.classList.remove('anim'); card.style.opacity = ''; card.style.filter = ''; fcLayout(); }
+  };
+  focusAnim = requestAnimationFrame(step);
+}
+window.addEventListener('resize', () => fcLayout());
 function renderMealList() {
   const date = dateOf(ui.day);
   $('#mealList').innerHTML = SLOTS.map((s, si) => {
@@ -402,7 +481,7 @@ function renderDetail() {
     '<div class="about" style="padding:0 4px">Граммы — в сыром/сухом виде, как взвешиваешь. «Готовый вес» — сколько будет на тарелке после готовки (ориентир). КБЖУ ориентировочные.</div></div>';
 }
 function renderMenu() {
-  renderDayTabs(); renderDaySummary(); renderMealList(); renderDetail();
+  renderDayTabs(); renderFocus(); renderDaySummary(); renderMealList(); renderDetail();
   $('#menuGrid').classList.toggle('detail-open', ui.detail);
 }
 
@@ -721,7 +800,9 @@ document.addEventListener('click', e => {
     case 'theme': { const dark = document.documentElement.dataset.theme === 'dark'; try { localStorage.setItem(THEME_KEY, dark ? 'light' : 'dark'); } catch (e) {} applyTheme(); haptic(); break; }
     case 'tab': ui.tab = el.dataset.tab; haptic(); render(); window.scrollTo(0, 0); break;
     case 'week': ui.weekOff += D; ui.detail = false; render(); break;
-    case 'day': ui.day = +el.dataset.i; ui.detail = false; haptic(); render(); break;
+    case 'day': { const same = +el.dataset.i === ui.day && !ui.detail; ui.day = +el.dataset.i; ui.detail = false; haptic(); if (same) { focusToggle(); break; } render(); break; }
+    case 'focus-toggle': focusToggle(); haptic(); break;
+    case 'focus-open': ui.slot = +el.dataset.i; ui.detail = true; try { history.pushState({d: 1}, ''); } catch (e) {} haptic(); render(); window.scrollTo(0, 0); break;
     case 'slot': ui.slot = +el.dataset.i; ui.detail = true; try { history.pushState({d: 1}, ''); } catch (e) {} haptic(); render(); window.scrollTo(0, 0); break;
     case 'swap': ui.slot = +el.dataset.i; renderMealList(); openPicker(ui.slot); break;
     case 'back': ui.detail = false; try { if (history.state && history.state.d) history.back(); } catch (e) {} render(); window.scrollTo(0, 0); break;

@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#2f8f46">
 <title>Меню недели</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽</text></svg>">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="style.css?v=41">
 <!-- Telegram Mini App SDK: вне Telegram просто ничего не делает -->
-<meta name="build" content="40">
+<meta name="build" content="41">
 <script>
 /* самообновление: если на сервере новая сборка, а в кэше старая страница — перезагрузить с новым адресом */
 (function(){try{var b=document.querySelector('meta[name=build]').content;fetch('build.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():b}).then(function(t){t=t.trim();if(t&&t!==b&&location.search.indexOf('b='+t)<0)location.replace(location.pathname+'?b='+t+location.hash)}).catch(function(){})}catch(e){}})();
@@ -27,6 +27,7 @@
       <nav id="dayTabs" class="day-tabs" aria-label="Дни недели"></nav>
       <div id="menuGrid" class="menu-grid">
         <div class="col-list">
+          <div id="focusWrap" class="focus-wrap"></div>
           <div id="daySummary"></div>
           <div id="mealList" class="meal-list"></div>
         </div>
@@ -74,12 +75,12 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 
-<script src="data.js?v=40"></script>
-<script src="dishes2.js?v=40"></script>
-<script src="dishes3.js?v=40"></script>
-<script src="calc.js?v=40"></script>
-<script src="art.js?v=40"></script>
-<script src="press.js?v=40"></script>
-<script src="app.js?v=40"></script>
+<script src="data.js?v=41"></script>
+<script src="dishes2.js?v=41"></script>
+<script src="dishes3.js?v=41"></script>
+<script src="calc.js?v=41"></script>
+<script src="art.js?v=41"></script>
+<script src="press.js?v=41"></script>
+<script src="app.js?v=41"></script>
 </body>
 </html>
