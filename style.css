@@ -856,3 +856,28 @@ html[data-theme=light] .tabbar{border:1px solid rgba(50,60,120,.12);box-shadow:0
 html[data-theme=light] .tabbar button.active{background:#d5f2d6;border:1px solid rgba(31,157,77,.3)}
 html[data-theme=light] .hbtn,html[data-theme=light] .icon-btn,html[data-theme=light] .sheet-back{border:1px solid rgba(50,60,120,.12);box-shadow:0 4px 12px rgba(50,60,120,.16)}
 html[data-theme=light] .shop-item,html[data-theme=light] .chip,html[data-theme=light] .seg button{border-color:rgba(50,60,120,.14)}
+
+/* ===== светлая: насыщенные карточки целей, чёткая карточка «Сейчас» ===== */
+html[data-theme=light] .sum.her{background:linear-gradient(145deg,#ff9cc9,#ffcfe5 70%);border:1px solid rgba(214,40,120,.5);color:#c4115f;box-shadow:0 10px 24px rgba(214,40,120,.28)}
+html[data-theme=light] .sum.his{background:linear-gradient(145deg,#93baff,#c6dbff 70%);border:1px solid rgba(40,100,240,.5);color:#1550d6;box-shadow:0 10px 24px rgba(40,100,240,.28)}
+html[data-theme=light] .sum-arc path:first-of-type{stroke-opacity:.3}
+html[data-theme=light] .sum .sum-val input{color:#0e1712;-webkit-text-fill-color:#0e1712}
+html[data-theme=light] .sum .eaten,html[data-theme=light] .sum .goal-lbl{opacity:1;font-weight:700}
+html[data-theme=light] .fc-label i{background:#1f9d4d;box-shadow:0 0 0 3px rgba(31,157,77,.2)}
+html[data-theme=light] .fc-label{color:#16793a}
+html[data-theme=light] .fc-count{color:#2b3a31}
+html[data-theme=light] .fc-count b{color:#16793a}
+html[data-theme=light] .fc-top,html[data-theme=light] .fc-title,html[data-theme=light] .fc-chips{position:relative;z-index:2}
+html[data-theme=light] .fc-art{z-index:0;width:40%;-webkit-mask-image:none;mask-image:none}
+html[data-theme=light] .fc-art svg{clip-path:circle(41% at 50% 50%);filter:drop-shadow(0 8px 14px rgba(20,60,30,.3))}
+html[data-theme=light] .fc-top{padding-right:44px}
+html[data-theme=light] .fc-title{max-width:58%}
+html[data-theme=light] .fc-chip.lime{background:#1f9d4d;color:#fff}
+
+html[data-theme=light] .fc-art{left:auto;right:18px;top:56%;bottom:auto;transform:translateY(-50%);width:auto;height:min(72%,128px);aspect-ratio:1}
+html[data-theme=light] .fc-art svg{clip-path:circle(47% at 50% 50%)}
+html[data-theme=light] .fc-title{max-width:calc(100% - 170px)}
+html[data-theme=light] .fc-chips{max-width:calc(100% - 150px)}
+
+html[data-theme=light] .sum{background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 42%,#fff),color-mix(in srgb,var(--pc) 14%,#fff) 75%);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);box-shadow:0 10px 24px color-mix(in srgb,var(--pc) 28%,transparent);color:color-mix(in srgb,var(--pc) 85%,#000)}
+html[data-theme=light] .sum.pp0{--pc:#d6287a}html[data-theme=light] .sum.pp1{--pc:#2f6bf0}
