@@ -81,7 +81,7 @@ function defaults() {
   };
 }
 let S = defaults();
-const ui = {dsLimit: 40, focusOpen: true, dsQ: '', dsCat: 'all', dsOpen: '', dsDay: 0, dsSlot: 2, tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
+const ui = {dsLimit: 40, dsPlan: '', dsDone: '', dsWho: '', focusOpen: true, dsQ: '', dsCat: 'all', dsOpen: '', dsDay: 0, dsSlot: 2, tab: 'menu', detail: false, filter: 'fit', query: '', applyAll: false, weekOff: 0,
             day: todayIdx(), slot: 0, period: 7, shopView: 'list', pickSlot: 0, buyDraft: null};
 
 function clampKcal(v, lo, hi) { v = Math.round(Number(v) || 0); return Math.min(hi || KCAL_MAX, Math.max(lo || KCAL_MIN, v)); }
@@ -670,10 +670,24 @@ function renderFind() {
     if (open) {
       const sl = SLOTS.map((x, i) => '<button class="chip ' + (ui.dsSlot === i ? 'active' : '') + '" data-act="ds-slot" data-i="' + i + '">' + x.n + '</button>').join('');
       const dy = DAY_NAMES.map((x, i) => '<button class="chip ' + (ui.dsDay === i ? 'active' : '') + '" data-act="ds-day" data-i="' + i + '">' + x + '</button>').join('');
-      const kc = ids().map(w => { const m = scaled(d.id, target(w, ui.dsDay, ui.dsSlot)); return '<div class="ln ' + pcl(w) + '">' + esc(nm(w)) + ' ' + m.kcal + ' ккал · Б' + m.p + ' Ж' + m.fat + ' У' + m.c + ' · ' + m.weight + ' г</div>'; }).join('');
-      more = '<div class="ds-more"><div class="ds-ing">' + esc(d.ing.map(([f]) => FOODS[f].n.toLowerCase()).join(', ')) + '</div>' +
-        '<div class="ds-lab">День</div><div class="ds-days">' + dy + '</div><div class="ds-lab">Приём пищи</div><div class="ds-cats">' + sl + '</div><div class="ds-kc">' + kc + '</div>' +
-        '<button class="btn primary ds-put" data-act="ds-put" data-id="' + d.id + '">Поставить: ' + DAY_NAMES[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase() + '</button></div>';
+      const people = ids();
+      if (!people.includes(ui.dsWho)) ui.dsWho = people[0];
+      const cards = people.map(w => { const m = scaled(d.id, target(w, ui.dsDay, ui.dsSlot));
+        return '<div class="ds-pc ' + pcl(w) + '"><div class="ds-pn">' + icon(w) + ' ' + esc(nm(w)) + '</div><div class="ds-pk">' + m.kcal + '<small> ккал</small></div><div class="ds-pm">Б' + m.p + ' · Ж' + m.fat + ' · У' + m.c + '</div><div class="ds-pm">' + m.weight + ' г</div></div>'; }).join('');
+      const who = people.map(w => '<button class="chip ' + (ui.dsWho === w ? 'active' : '') + '" data-act="ds-who" data-id="' + w + '">' + esc(nm(w)) + '</button>').join('');
+      const mm = scaled(d.id, target(ui.dsWho, ui.dsDay, ui.dsSlot));
+      const rows = mm.items.map(it => { const food = FOODS[it.f], h = hh(it.f, it.g);
+        return '<div class="item"><i style="background:' + GROUPS[food.grp].c + '"></i><span>' + food.e + '</span><div class="nm">' + esc(food.n) + '</div><div class="q"><b>' + qty(it.f, it.g) + '</b>' + (h ? '<small>' + h + '</small>' : '') + '</div></div>'; }).join('');
+      const planOpen = ui.dsPlan === d.id, done = ui.dsDone === d.id;
+      more = '<div class="ds-more">' +
+        '<div class="ds-sec"><div class="ds-st">На порцию · ' + SLOTS[ui.dsSlot].n.toLowerCase() + ', ' + DAY_NAMES[ui.dsDay] + '</div><div class="ds-pcs">' + cards + '</div></div>' +
+        '<div class="ds-sec"><div class="ds-st">Состав</div>' + (people.length > 1 ? '<div class="ds-cats ds-who">' + who + '</div>' : '') + '<div class="ds-ings">' + rows + '</div></div>' +
+        '<div class="ds-sec"><div class="ds-st">Приготовление</div><ol class="steps">' + d.steps.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ol>' + (d.store ? '<div class="store">🥡 ' + esc(d.store) + '</div>' : '') + '</div>' +
+        '<button class="btn ' + (planOpen ? '' : 'primary') + ' ds-plan-btn' + (done ? ' done' : '') + '" data-act="ds-plan" data-id="' + d.id + '">' + (done ? '✓ Поставлено' : planOpen ? 'Свернуть' : 'Поставить в план') + '</button>' +
+        '<div class="ds-plan ' + (planOpen ? 'open' : '') + '"><div class="ds-plan-in">' +
+        '<div class="ds-sec"><div class="ds-st">Когда</div><div class="ds-days">' + dy + '</div></div>' +
+        '<div class="ds-sec"><div class="ds-st">Приём пищи</div><div class="ds-cats">' + sl + '</div></div>' +
+        '<button class="btn primary ds-put" data-act="ds-put" data-id="' + d.id + '">Поставить: ' + DAY_NAMES[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase() + '</button></div></div></div>';
     }
     return '<div class="ds-item ' + (open ? 'open' : '') + '"><button class="ds-row" data-act="ds-open" data-id="' + d.id + '"><div class="ds-thumb">' + art(d) + '</div><div class="ds-txt"><div class="ds-name">' + esc(d.n) + '</div>' + stockBadge(d) + '</div><span class="ds-chev">' + (open ? '⌃' : '⌄') + '</span></button>' + more + '</div>';
   }).join('') || '<div class="empty">Ничего не найдено.</div>';
@@ -874,11 +888,13 @@ document.addEventListener('click', e => {
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Ссылка скопирована'), () => prompt('Ссылка-приглашение:', link)); break; }
     case 'fam-leave': ask('Выйти из семьи? Данные останутся на этом устройстве, но перестанут синхронизироваться.', famLeave); break;
     case 'ds-more': ui.dsLimit += 40; renderFind(); break;
-    case 'ds-open': ui.dsOpen = ui.dsOpen === el.dataset.id ? '' : el.dataset.id; renderFind(); break;
+    case 'ds-open': ui.dsOpen = ui.dsOpen === el.dataset.id ? '' : el.dataset.id; ui.dsPlan = ''; ui.dsDone = ''; renderFind(); break;
     case 'ds-cat': ui.dsCat = el.dataset.c; ui.dsOpen = ''; ui.dsLimit = 40; renderFind(); break;
-    case 'ds-day': ui.dsDay = +el.dataset.i; renderFind(); break;
-    case 'ds-slot': ui.dsSlot = +el.dataset.i; renderFind(); break;
-    case 'ds-put': S.plan[ui.dsDay][ui.dsSlot] = el.dataset.id; save(); haptic('ok'); toast('Поставил: ' + DAY_FULL[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase()); renderFind(); break;
+    case 'ds-day': ui.dsDay = +el.dataset.i; ui.dsDone = ''; renderFind(); break;
+    case 'ds-who': ui.dsWho = el.dataset.id; renderFind(); break;
+    case 'ds-plan': ui.dsPlan = ui.dsPlan === el.dataset.id ? '' : el.dataset.id; ui.dsDone = ''; renderFind(); break;
+    case 'ds-slot': ui.dsSlot = +el.dataset.i; ui.dsDone = ''; renderFind(); break;
+    case 'ds-put': S.plan[ui.dsDay][ui.dsSlot] = el.dataset.id; save(); haptic('ok'); toast('Поставил: ' + DAY_FULL[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase()); ui.dsDone = el.dataset.id; ui.dsPlan = ''; renderFind(); break;
     case 'person-add': if (S.people.length < MAX_PEOPLE) { S.people.push({id: uid('p'), name: 'Человек ' + (S.people.length + 1), daily: 2000}); save(); render(); } break;
     case 'person-del': { const id = el.dataset.id; ask('Убрать «' + nm(id) + '» из списка? Записи о съеденном сохранятся, но показываться не будут.', () => { S.people = S.people.filter(p => p.id !== id); Object.keys(S.ov).forEach(k => { delete S.ov[k][id]; if (!Object.keys(S.ov[k]).length) delete S.ov[k]; }); save(); render(); }); break; }
     case 'period': ui.period = +el.dataset.n; renderStats(); break;

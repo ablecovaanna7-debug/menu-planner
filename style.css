@@ -498,3 +498,30 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .day-row button.active small,[data-theme=dark] .day-row button.active small{flex:1;margin:0;padding-bottom:8px;display:flex;align-items:center}
 .day-row button.today::after{bottom:6px}
 .day-row button.active.today::after{bottom:6px}
+
+/* раскрытое блюдо: отдельные блоки */
+.ds-item.open{background:transparent}
+.ds-item.open>.ds-row{background:var(--green-soft)}
+.ds-more{padding:12px;display:flex;flex-direction:column;gap:12px}
+.ds-sec{background:var(--bg2,var(--card));border:1px solid var(--line);border-radius:14px;padding:12px}
+[data-theme=dark] .ds-sec{background:rgba(255,255,255,.04)}
+.ds-st{font-size:13px;font-weight:700;color:var(--muted);margin:0 0 8px}
+.ds-pcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.ds-pc{border-radius:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line)}
+.ds-pc.her{background:color-mix(in srgb,var(--her) 12%,var(--card));border-color:color-mix(in srgb,var(--her) 30%,transparent)}
+.ds-pc.his{background:color-mix(in srgb,var(--his) 12%,var(--card));border-color:color-mix(in srgb,var(--his) 30%,transparent)}
+.ds-pn{font-size:13px;font-weight:700;margin-bottom:4px}
+.ds-pk{font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.ds-pk small{font-size:13px;font-weight:700;color:var(--muted)}
+.ds-pm{font-size:12px;color:var(--muted);margin-top:2px}
+.ds-who{padding:0 0 8px}
+.ds-ings .item{padding:8px 0;border-top:1px solid var(--line)}.ds-ings .item:first-child{border-top:0}
+.ds-sec .steps{margin:0;padding-left:0}
+.ds-plan-btn{width:100%;height:44px}
+.ds-plan-btn.done{background:var(--green-soft);color:var(--green);border-color:transparent;animation:dsPop .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes dsPop{0%{transform:scale(.94)}100%{transform:scale(1)}}
+.ds-plan{display:grid;grid-template-rows:0fr;opacity:0;margin-top:-12px;transition:grid-template-rows .38s cubic-bezier(.2,.8,.2,1),opacity .25s ease,margin .38s cubic-bezier(.2,.8,.2,1)}
+.ds-plan.open{grid-template-rows:1fr;opacity:1;margin-top:0}
+.ds-plan-in{overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:12px}
+.ds-plan .ds-days .chip{padding:10px 0}
+
+.ds-plan .ds-cats{flex-wrap:wrap;overflow:visible;padding:0}
