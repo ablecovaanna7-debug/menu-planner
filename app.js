@@ -678,11 +678,10 @@ function dsDetail(d) {
         '<div class="ds-sec"><div class="ds-st">На порцию · ' + SLOTS[ui.dsSlot].n.toLowerCase() + ', ' + DAY_NAMES[ui.dsDay] + '</div><div class="ds-pcs">' + cards + '</div></div>' +
         '<div class="ds-sec"><div class="ds-st">Состав</div>' + (people.length > 1 ? '<div class="ds-cats ds-who">' + who + '</div>' : '') + '<div class="ds-ings">' + rows + '</div></div>' +
         '<div class="ds-sec"><div class="ds-st">Приготовление</div><ol class="steps">' + d.steps.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ol>' + (d.store ? '<div class="store">🥡 ' + esc(d.store) + '</div>' : '') + '</div>' +
-        '<button class="btn ' + (planOpen ? '' : 'primary') + ' ds-plan-btn' + (done ? ' done' : '') + '" data-act="ds-plan" data-id="' + d.id + '">' + (done ? '✓ Поставлено' : planOpen ? 'Свернуть' : 'Поставить в план') + '</button>' +
-        '<div class="ds-plan ' + (planOpen ? 'open' : '') + '"><div class="ds-plan-in">' +
+        '<div class="ds-plan open"><div class="ds-plan-in">' +
         '<div class="ds-sec"><div class="ds-st">Когда</div><div class="ds-days">' + dy + '</div></div>' +
         '<div class="ds-sec"><div class="ds-st">Приём пищи</div><div class="ds-cats">' + sl + '</div></div>' +
-        '<button class="btn primary ds-put" data-act="ds-put" data-id="' + d.id + '">Поставить: ' + DAY_NAMES[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase() + '</button></div></div></div>';
+        '<button class="btn primary ds-put' + (done ? ' done' : '') + '" data-act="ds-put" data-id="' + d.id + '">' + (done ? '✓ Поставлено: ' : 'Поставить: ') + DAY_NAMES[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase() + '</button></div></div></div>';
   }
   return more;
 }
@@ -901,7 +900,7 @@ document.addEventListener('click', e => {
     case 'ds-who': ui.dsWho = el.dataset.id; renderFind(); break;
     case 'ds-plan': ui.dsPlan = ui.dsPlan === el.dataset.id ? '' : el.dataset.id; ui.dsDone = ''; renderFind(); break;
     case 'ds-slot': ui.dsSlot = +el.dataset.i; ui.dsDone = ''; renderFind(); break;
-    case 'ds-put': S.plan[ui.dsDay][ui.dsSlot] = el.dataset.id; save(); haptic('ok'); toast('Поставил: ' + DAY_FULL[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase()); ui.dsDone = el.dataset.id; ui.dsPlan = ''; renderFind(); break;
+    case 'ds-put': S.plan[ui.dsDay][ui.dsSlot] = el.dataset.id; save(); haptic('ok'); toast('Поставил: ' + DAY_FULL[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase()); ui.dsDone = el.dataset.id; renderFind(); break;
     case 'person-add': if (S.people.length < MAX_PEOPLE) { S.people.push({id: uid('p'), name: 'Человек ' + (S.people.length + 1), daily: 2000}); save(); render(); } break;
     case 'person-del': { const id = el.dataset.id; ask('Убрать «' + nm(id) + '» из списка? Записи о съеденном сохранятся, но показываться не будут.', () => { S.people = S.people.filter(p => p.id !== id); Object.keys(S.ov).forEach(k => { delete S.ov[k][id]; if (!Object.keys(S.ov[k]).length) delete S.ov[k]; }); save(); render(); }); break; }
     case 'period': ui.period = +el.dataset.n; renderStats(); break;
