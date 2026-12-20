@@ -551,3 +551,67 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .detail-bar button{background:rgba(128,128,128,.2);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border:0}
 .detail-bar{margin-left:-16px;margin-right:-16px}
 .ds-page .detail-bar{margin:0 -16px 8px;padding:8px 16px}
+
+/* ================= СТЕКЛЯННЫЙ СТИЛЬ (тёмная тема) ================= */
+.ic{width:1em;height:1em;flex:none;vertical-align:-.14em}
+.logo .ic{width:26px;height:26px;color:#fff}
+.icon-btn .ic{width:20px;height:20px}
+.tabbar button span .ic{width:24px;height:24px;display:block}
+.tabbar button span{font-size:0;display:grid;place-items:center;height:26px}
+.m-top .ic,.pill .ic{width:14px;height:14px;margin-right:6px;vertical-align:-.2em}
+.m-top span{display:inline-flex;align-items:center}
+.swap .ic{width:15px;height:15px}
+.badge .ic,.stock .ic{width:14px;height:14px;margin-right:4px}
+.fc-art{display:none}
+[data-theme=dark] body{background:
+  radial-gradient(60% 40% at 8% 0%,rgba(54,96,214,.28),transparent 70%),
+  radial-gradient(50% 36% at 100% 22%,rgba(150,60,200,.24),transparent 70%),
+  radial-gradient(60% 40% at 0% 78%,rgba(40,170,110,.14),transparent 70%),#0a0d14;background-attachment:fixed}
+[data-theme=dark]{--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--green:#4be074;--green-dark:#5df08a;--green-soft:rgba(75,224,116,.16);--text:#eef2f6;--muted:#9aa7b4}
+[data-theme=dark] .logo{background:linear-gradient(145deg,#37d160,#16933f);box-shadow:0 6px 18px rgba(40,200,100,.35)}
+[data-theme=dark] .icon-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* дни */
+[data-theme=dark] .day-row button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;color:var(--text)}
+[data-theme=dark] .day-row button.active{background:linear-gradient(160deg,#4be074,#1f9a46);border-color:rgba(150,255,180,.6);color:#04210f;box-shadow:0 0 22px rgba(60,220,110,.35)}
+[data-theme=dark] .day-row button.active .dn{background:none;color:#04210f}
+[data-theme=dark] .day-row button.active small{color:#04210f}
+[data-theme=dark] .day-row button.today::after{background:#fff}
+/* карточка «Дальше» */
+[data-theme=dark] .fc-card{overflow:hidden;background:linear-gradient(135deg,rgba(40,120,70,.55),rgba(15,40,34,.9) 70%);border:1px solid rgba(90,230,130,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+[data-theme=dark] .fc-art{display:block;position:absolute;right:0;top:0;bottom:0;width:42%;opacity:.95;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
+[data-theme=dark] .fc-art svg{width:100%;height:100%;display:block;object-fit:cover}
+[data-theme=dark] .fc-title,[data-theme=dark] .fc-chips,[data-theme=dark] .fc-top{position:relative}
+[data-theme=dark] .fc-title{max-width:62%}
+/* цели */
+[data-theme=dark] .sum{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+[data-theme=dark] .sum.her{background:linear-gradient(145deg,rgba(236,80,140,.3),rgba(110,24,64,.28));border:1px solid rgba(255,120,170,.38);color:#ffb3cc}
+[data-theme=dark] .sum.his{background:linear-gradient(145deg,rgba(70,120,240,.3),rgba(24,44,110,.3));border:1px solid rgba(120,160,255,.38);color:#a9c6ff}
+[data-theme=dark] .sum .stepper button{background:rgba(255,255,255,.06);border:1px solid currentColor;border-radius:50%;width:32px;height:32px;color:inherit}
+[data-theme=dark] .sum .stepper label{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);color:#fff}
+/* приёмы пищи */
+[data-theme=dark] .meal{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);grid-template-columns:96px minmax(0,1fr)}
+[data-theme=dark] .meal.sel{border-color:rgba(90,230,130,.55);box-shadow:0 0 0 1px rgba(90,230,130,.25),0 8px 24px rgba(0,0,0,.25)}
+[data-theme=dark] .thumb{width:96px;height:96px;border-radius:16px}
+[data-theme=dark] .meal .m-top{text-transform:uppercase;letter-spacing:.4px}
+[data-theme=dark] .meal .m-top .tm{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:3px 10px;color:var(--text);text-transform:none;letter-spacing:0}
+[data-theme=dark] .meal .m-top .tm .ic{margin-right:5px}
+[data-theme=dark] .pill{display:inline-flex;align-items:center;border-radius:12px;padding:6px 10px;font-size:13px}
+[data-theme=dark] .pill.her{background:rgba(236,80,140,.2);color:#ff9fc2;border:1px solid rgba(255,120,170,.2)}
+[data-theme=dark] .pill.his{background:rgba(70,120,240,.22);color:#9bbcff;border:1px solid rgba(120,160,255,.22)}
+[data-theme=dark] .swap{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:var(--text);border-radius:12px;padding:8px 12px;font-size:13px}
+/* нижняя панель — плавающее стекло */
+[data-theme=dark] .tabbar{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:8px;background:rgba(18,24,34,.62);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);max-width:1076px;margin:0 auto}
+[data-theme=dark] .tab-pill{background:rgba(75,224,116,.18);border:1px solid rgba(90,240,130,.4);border-radius:18px}
+[data-theme=dark] .tabbar button{color:#b3bfcb}
+[data-theme=dark] .tabbar button.active{color:#5df08a}
+[data-theme=dark] #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (min-width:960px){[data-theme=dark] .meal{grid-template-columns:96px minmax(0,1fr)}}
+
+[data-theme=dark] .brand h1{font-size:20px;white-space:nowrap}
+[data-theme=dark] .icon-btn{width:40px;height:40px}
+[data-theme=dark] .top-actions{gap:8px}
+[data-theme=dark] .fc-art{width:46%;-webkit-mask-image:radial-gradient(circle at 62% 50%,#000 38%,transparent 70%);mask-image:radial-gradient(circle at 62% 50%,#000 38%,transparent 70%)}
+[data-theme=dark] .fc-chips{max-width:64%}
+[data-theme=dark] .day-row button.active .dn{height:auto;margin:0;padding:0;display:block;align-self:auto}
+[data-theme=dark] .day-row button.active small{flex:none;margin:6px 0 0;padding:0;display:block}
+[data-theme=dark] .day-row button.active{justify-content:center;padding:0 4px 8px}

@@ -246,6 +246,8 @@ function dishStock(dish) {
   const need = [...new Set(dish.ing.map(i => pkey(i[0])))].filter(f => FOODS[f] && FOODS[f].shop);
   return {need, miss: need.filter(f => !S.pantry[f])};
 }
+const ICO = {"utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "flame": "<path d=\"M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z\"/>", "refresh": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M3 16h5v5\"/>", "basket": "<path d=\"m15 11-1 9\"/><path d=\"m19 11-4-7\"/><path d=\"M2 11h20\"/><path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\"/><path d=\"m5 11 4-7\"/><path d=\"m9 11 1 9\"/>"};
+const ic = n => '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>';
 function stockBadge(dish) {
   const {need, miss} = dishStock(dish);
   if (!miss.length) return '<span class="stock ok">✅ всё есть дома</span>';
@@ -325,7 +327,7 @@ function focusHTML() {
   const done = ids().every(w => getEntry(date, i, w));
   return '<button class="fc-x" data-act="focus-toggle" aria-label="Свернуть">✕</button>' +
     '<div class="fc-top"><span class="fc-label"><i></i>' + label + '</span><span class="fc-count"><b data-tick="' + logged + '" data-tkey="fc-logged">' + logged + '</b> из ' + SLOTS.length + ' записано</span></div>' +
-    '<div class="fc-title">' + esc(dish.n) + '</div>' +
+    '<div class="fc-art">' + art(dish) + '</div><div class="fc-title">' + esc(dish.n) + '</div>' +
     '<div class="fc-chips"><span class="fc-chip lime">' + (done ? '✓ Записано' : sl.n) + '</span><span class="fc-chip">' + sl.t + '</span>' +
     ids().map(w => '<span class="fc-chip">' + esc(nm(w)) + ' ' + meal(ui.day, i, w).kcal + ' ккал</span>').join('') + '</div>';
 }
@@ -389,12 +391,12 @@ function renderMealList() {
     const dish = DISH[S.plan[ui.day][si]];
     const chips = ids().map(w => {
       const m = meal(ui.day, si, w), e = getEntry(date, si, w);
-      return '<span class="pill ' + pcl(w) + '">' + esc(nm(w)) + ' ' + m.kcal + ' ккал' + (e ? ' <em>✓ ' + e[0] + '</em>' : '') + '</span>';
+      return '<span class="pill ' + pcl(w) + '">' + ic('flame') + esc(nm(w)) + ' ' + m.kcal + ' ккал' + (e ? ' <em>✓ ' + e[0] + '</em>' : '') + '</span>';
     }).join('');
     return '<div class="meal ' + (si === ui.slot ? 'sel' : '') + '" data-act="slot" data-i="' + si + '" role="button" tabindex="0">' +
-      '<div class="thumb">' + art(dish) + '</div><div style="min-width:0"><div class="m-top"><span>' + s.n + '</span><span>' + s.t + '</span></div>' +
-      '<h3>' + esc(dish.n) + '</h3><div class="chips-row">' + chips + '</div>' + (stockBadge(dish) ? '<div style="margin-top:6px">' + stockBadge(dish) + '</div>' : '') +
-      '<button class="swap" data-act="swap" data-i="' + si + '">🔄 Выбрать другое блюдо <span aria-hidden="true">›</span></button></div></div>';
+      '<div class="thumb">' + art(dish) + '</div><div style="min-width:0"><div class="m-top"><span>' + ic('utensils') + s.n + '</span><span class="tm">' + ic('clock') + s.t + '</span></div>' +
+      '<h3>' + esc(dish.n) + '</h3><div class="chips-row">' + chips + '</div>' + (stockBadge(dish) ? '<div style="margin-top:6px">' + stockBadge(dish).replace('🛒', ic('basket')) + '</div>' : '') +
+      '<button class="swap" data-act="swap" data-i="' + si + '">' + ic('refresh') + 'Выбрать другое блюдо <span aria-hidden="true">›</span></button></div></div>';
   }).join('');
 }
 

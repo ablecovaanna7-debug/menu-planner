@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#2f8f46">
 <title>Меню недели</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽</text></svg>">
-<link rel="stylesheet" href="style.css?v=60">
+<link rel="stylesheet" href="style.css?v=62">
 <!-- Telegram Mini App SDK: вне Telegram просто ничего не делает -->
-<meta name="build" content="60">
+<meta name="build" content="62">
 <script>
 /* самообновление: если на сервере новая сборка, а в кэше старая страница — перезагрузить с новым адресом */
 (function(){try{var b=document.querySelector('meta[name=build]').content;fetch('build.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():b}).then(function(t){t=t.trim();if(t&&t!==b&&location.search.indexOf('b='+t)<0)location.replace(location.pathname+'?b='+t+location.hash)}).catch(function(){})}catch(e){}})();
@@ -18,8 +18,8 @@
 <body>
 <div id="app">
   <header class="top">
-    <div class="brand"><span class="logo">🍽</span><div><h1>Меню недели</h1><p id="subtitle"></p></div></div>
-    <div class="top-actions"><button class="icon-btn" id="themeBtn" data-act="theme" aria-label="Тема">🌙</button><button class="icon-btn" data-act="share-day" aria-label="Отправить меню дня">📤</button></div>
+    <div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span><div><h1>Меню недели</h1><p id="subtitle"></p></div></div>
+    <div class="top-actions"><button class="icon-btn" data-act="tab" data-tab="find" aria-label="Поиск блюд"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></button><button class="icon-btn" id="themeBtn" data-act="theme" aria-label="Тема">🌙</button><button class="icon-btn" data-act="share-day" aria-label="Отправить меню дня">📤</button></div>
   </header>
 
   <main>
@@ -43,11 +43,11 @@
 
   <nav class="tabbar" aria-label="Разделы">
     <i class="tab-pill" aria-hidden="true"></i>
-    <button data-act="tab" data-tab="menu" class="active"><span>📅</span>Меню</button>
-    <button data-act="tab" data-tab="shop"><span>🛒</span>Покупки</button>
-    <button data-act="tab" data-tab="find"><span>🔎</span>Блюда</button>
-    <button data-act="tab" data-tab="stats"><span>📊</span>Статистика</button>
-    <button data-act="tab" data-tab="goals"><span>🎯</span>Цели</button>
+    <button data-act="tab" data-tab="menu" class="active"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>Меню</button>
+    <button data-act="tab" data-tab="shop"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>Покупки</button>
+    <button data-act="tab" data-tab="find"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg></span>Блюда</button>
+    <button data-act="tab" data-tab="stats"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>Статистика</button>
+    <button data-act="tab" data-tab="goals"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>Цели</button>
   </nav>
 
   <div id="sheet" class="sheet" hidden>
@@ -76,12 +76,12 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 
-<script src="data.js?v=60"></script>
-<script src="dishes2.js?v=60"></script>
-<script src="dishes3.js?v=60"></script>
-<script src="calc.js?v=60"></script>
-<script src="art.js?v=60"></script>
-<script src="press.js?v=60"></script>
-<script src="app.js?v=60"></script>
+<script src="data.js?v=62"></script>
+<script src="dishes2.js?v=62"></script>
+<script src="dishes3.js?v=62"></script>
+<script src="calc.js?v=62"></script>
+<script src="art.js?v=62"></script>
+<script src="press.js?v=62"></script>
+<script src="app.js?v=62"></script>
 </body>
 </html>
