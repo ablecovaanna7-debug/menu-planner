@@ -288,7 +288,7 @@ function renderDayTabs() {
     '<div class="week-nav"><button data-act="week" data-d="-1" aria-label="Прошлая неделя">‹</button><span>' + (ui.weekOff === 0 ? 'Эта неделя · ' : '') + range + '</span><button data-act="week" data-d="1" aria-label="Следующая неделя">›</button></div>' +
     '<div class="day-row">' + DAY_NAMES.map((d, i) => {
       const date = ymd(addDays(ws, i));
-      return '<button data-act="day" data-i="' + i + '" class="' + (i === ui.day ? 'active' : '') + (date === today() ? ' today' : '') + '">' + d + '<small>' + parseD(date).getDate() + '</small></button>';
+      return '<button data-act="day" data-i="' + i + '" class="' + (i === ui.day ? 'active' : '') + (date === today() ? ' today' : '') + '"><span class="dn">' + d + '</span><small>' + parseD(date).getDate() + '</small></button>';
     }).join('') + '</div>';
 }
 
@@ -339,7 +339,7 @@ function renderFocus() {
   const wrap = $('#focusWrap'); if (!wrap || focusAnim) return;
   const i = focusInfo().i;
   wrap.innerHTML = '<svg class="fc-bg" aria-hidden="true"><path/></svg><div class="fc-card" data-act="focus-open" data-i="' + i + '" role="button" tabindex="0">' + focusHTML() + '</div>';
-  fcLayout();
+  fcLayout(); fcWatch();
 }
 function gooPath(W, H, t) {
   const base = H / 2 * (1 - Math.pow(t, 1.2));
@@ -381,6 +381,8 @@ function focusToggle(force) {
   focusAnim = requestAnimationFrame(step);
 }
 window.addEventListener('resize', () => fcLayout());
+let fcRO = null;
+function fcWatch() { try { if (fcRO) fcRO.disconnect(); const c = document.querySelector('#focusWrap .fc-card'); if (c && window.ResizeObserver) { fcRO = new ResizeObserver(() => fcLayout()); fcRO.observe(c); } } catch (e) {} }
 function renderMealList() {
   const date = dateOf(ui.day);
   $('#mealList').innerHTML = SLOTS.map((s, si) => {

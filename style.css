@@ -465,3 +465,11 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
   @keyframes tapDot{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.2);opacity:0}}
   .tap-dot{position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(128,128,128,.34);pointer-events:none;z-index:9999;animation:tapDot .5s ease-out forwards}
 }
+
+/* день-«календарик»: шапка — отдельный элемент, не градиент */
+.day-row button{overflow:hidden}
+.day-row button .dn{display:block}
+.day-row button.active,[data-theme=dark] .day-row button.active{background:#fff;color:#0f2e26;padding-top:0;border-color:#0f2e26}
+.day-row button.active .dn{background:#0f2e26;color:#c4f35a;margin:0 -4px 4px;padding:6px 4px 5px}
+.day-row button.active small,[data-theme=dark] .day-row button.active small{color:#0f2e26;margin-top:0}
+.day-row button.today{padding-bottom:12px}
