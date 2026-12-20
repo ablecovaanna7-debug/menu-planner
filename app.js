@@ -306,7 +306,7 @@ function renderDaySummary() {
       '<div class="sum-ctl"><button data-act="daily" data-who="' + w + '" data-d="-50" aria-label="Меньше">−</button>' +
       '<label class="sum-val">' + arc + '<input type="number" inputmode="numeric" value="' + goal + '" data-daily="' + w + '" aria-label="Цель ' + esc(nm(w)) + ', ккал"><span>ккал</span></label>' +
       '<button data-act="daily" data-who="' + w + '" data-d="50" aria-label="Больше">+</button></div>' +
-      '<div class="eaten">' + (e.n ? 'Съедено: <b data-tick="' + Math.round(e.k) + '" data-tkey="eat-' + w + '">' + fmt(e.k) + '</b> ккал' : 'Пока ничего не записано') + '</div></div>';
+      '<div class="eaten">' + ic('utensils') + (e.n ? 'Съедено: <b data-tick="' + Math.round(e.k) + '" data-tkey="eat-' + w + '">' + fmt(e.k) + '</b> ккал' : 'Пока ничего не записано') + '</div></div>';
   }).join('') + '</div>';
 }
 /* ===== «Фокус сейчас»: тёмная карточка, которая сворачивается жидкой перетяжкой ===== */
@@ -330,10 +330,10 @@ function focusHTML() {
   const {date, i, label, logged} = focusInfo(), dish = DISH[S.plan[ui.day][i]], sl = SLOTS[i];
   const done = ids().every(w => getEntry(date, i, w));
   return '<button class="fc-x" data-act="focus-toggle" aria-label="Свернуть">✕</button>' +
-    '<div class="fc-top"><span class="fc-label"><i></i>' + label + '</span><span class="fc-count"><b data-tick="' + logged + '" data-tkey="fc-logged">' + logged + '</b> из ' + SLOTS.length + ' записано</span></div>' +
+    '<div class="fc-top"><span class="fc-label"><i></i>' + label + '</span><span class="fc-count"><b data-tick="' + logged + '" data-tkey="fc-logged">' + logged + '</b> из ' + SLOTS.length + ' записано<svg class="fc-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="3.5"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" pathLength="100" stroke-dasharray="' + Math.round(logged / SLOTS.length * 100) + ' 100" transform="rotate(-90 12 12)"/></svg></span></div>' +
     '<div class="fc-art">' + art(dish) + '</div><div class="fc-title">' + esc(dish.n) + '</div>' +
-    '<div class="fc-chips"><span class="fc-chip lime">' + (done ? '✓ Записано' : sl.n) + '</span><span class="fc-chip">' + sl.t + '</span>' +
-    ids().map(w => '<span class="fc-chip">' + esc(nm(w)) + ' ' + meal(ui.day, i, w).kcal + ' ккал</span>').join('') + '</div>';
+    '<div class="fc-chips"><span class="fc-chip lime">' + ic('utensils') + (done ? '✓ Записано' : sl.n) + '</span><span class="fc-chip fc-time">' + ic('clock') + sl.t + '</span>' +
+    ids().map(w => '<span class="fc-chip fc-p ' + pcl(w) + '"><span class="fc-pi">' + icon(w) + '</span>' + esc(nm(w)) + ': ' + meal(ui.day, i, w).kcal + ' ккал</span>').join('') + '</div>';
 }
 function fcLayout() {
   const wrap = $('#focusWrap'); if (!wrap || focusAnim) return;

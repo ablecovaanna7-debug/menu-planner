@@ -881,3 +881,40 @@ html[data-theme=light] .fc-chips{max-width:calc(100% - 150px)}
 
 html[data-theme=light] .sum{background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 42%,#fff),color-mix(in srgb,var(--pc) 14%,#fff) 75%);border:1px solid color-mix(in srgb,var(--pc) 45%,transparent);box-shadow:0 10px 24px color-mix(in srgb,var(--pc) 28%,transparent);color:color-mix(in srgb,var(--pc) 85%,#000)}
 html[data-theme=light] .sum.pp0{--pc:#d6287a}html[data-theme=light] .sum.pp1{--pc:#2f6bf0}
+
+.fc-x{z-index:6}
+.fc-ring,.fc-pi{display:none}.fc-chip .ic,.eaten .ic{display:none}
+html[data-theme=light] .fc-card .fc-chip .ic{display:inline-block}
+html[data-theme=light] .fc-bg path{fill:#fff}
+html[data-theme=light] .fc-card{background:#fff;border:1px solid rgba(40,170,80,.45);box-shadow:0 10px 26px rgba(50,70,130,.14);border-radius:24px;padding:16px 16px 18px}
+html[data-theme=light] .fc-top{padding-right:40px;align-items:center}
+html[data-theme=light] .fc-label{display:inline-flex;align-items:center;gap:8px;background:#d8f3d6;color:#14702f;border-radius:999px;padding:7px 14px 7px 10px;font-weight:800;font-size:12px;letter-spacing:.04em}
+html[data-theme=light] .fc-label i{width:0;height:0;border-radius:0;background:none;box-shadow:none;border-left:9px solid #1f9d4d;border-top:6px solid transparent;border-bottom:6px solid transparent;margin-right:2px}
+html[data-theme=light] .fc-count{display:inline-flex;align-items:center;gap:8px;color:#26352c;font-size:13px;font-weight:600}
+html[data-theme=light] .fc-count b{color:#26352c}
+html[data-theme=light] .fc-ring{display:block;width:24px;height:24px;color:#1f9d4d;flex:none}
+html[data-theme=light] .fc-title{font-size:26px;line-height:1.12;font-weight:800;color:#0e1712;margin:14px 0 14px;max-width:calc(100% - 150px)}
+html[data-theme=light] .fc-chip{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:none}
+html[data-theme=light] .fc-chip .ic{width:16px;height:16px}
+html[data-theme=light] .fc-chip.lime{background:#d8f3d6;color:#14702f}
+html[data-theme=light] .fc-chip.fc-time{background:#f0f1f5;color:#26352c}
+html[data-theme=light] .fc-chip.fc-p{background:color-mix(in srgb,var(--pc) 12%,#fff);color:color-mix(in srgb,var(--pc) 88%,#000);border:1px solid color-mix(in srgb,var(--pc) 28%,transparent)}
+html[data-theme=light] .fc-chip.pp0{--pc:#d6287a}html[data-theme=light] .fc-chip.pp1{--pc:#2f6bf0}
+html[data-theme=light] .fc-pi{display:inline-grid;place-items:center}
+html[data-theme=light] .fc-pi .ic,html[data-theme=light] .fc-pi .emo{width:16px;height:16px}
+html[data-theme=light] .fc-x{background:#f0f1f5;color:#26352c;top:12px;right:12px}
+html[data-theme=light] .fc-art{top:62%;right:10px;height:min(66%,150px)}
+html[data-theme=light] .fc-art svg{clip-path:none;filter:drop-shadow(0 10px 14px rgba(40,50,80,.25))}
+html[data-theme=light] .fc-chips{max-width:calc(100% - 20px)}
+html[data-theme] .sum .eaten{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.62);font-weight:700;font-size:13px;line-height:1.2}
+html[data-theme=dark] .sum .eaten{background:rgba(255,255,255,.08)}
+html[data-theme] .sum .eaten .ic{display:inline-block;width:18px;height:18px;flex:none}
+.sum-arc path{stroke-width:9}
+html[data-theme=light] .sum-arc path:first-of-type{stroke-opacity:.38}
+html[data-theme] .sum-arc{width:68px;height:38px}
+html[data-theme] .sum-ic .ic{width:32px!important;height:32px!important}
+html[data-theme] .sum-ic{width:36px}
+
+html[data-theme=light] .fc-art svg{clip-path:circle(47% at 50% 50%);filter:none}
+html[data-theme=light] .fc-art{filter:drop-shadow(0 8px 10px rgba(40,50,80,.3));height:min(52%,118px);top:48%;right:12px}
+html[data-theme=light] .fc-title{font-size:24px;max-width:calc(100% - 128px)}
