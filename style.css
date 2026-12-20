@@ -537,3 +537,8 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .ds-hero{aspect-ratio:16/10;min-height:0}
 
 .ds-hero{aspect-ratio:auto;height:clamp(200px,34vw,280px)}
+
+/* «назад» закреплён сверху во всех разделах: плавающая кнопка без плашки */
+.detail-bar,.ds-page .detail-bar{position:sticky;top:0;z-index:30;display:flex;margin:0 -16px 8px;padding:8px 16px;background:transparent;border:0;pointer-events:none}
+.ds-page .detail-bar{margin:0 0 8px;padding:8px 0}
+.detail-bar button{pointer-events:auto;background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.12);color:var(--text)}
