@@ -667,3 +667,34 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .icon-btn .emo .ic{width:20px;height:20px}
 h2 .emo .ic,h3 .emo .ic{width:1.1em;height:1.1em}
 .hbtn .emo .ic,.btn .emo .ic{width:1.1em;height:1.1em}
+
+/* ================= СТЕКЛЯННЫЕ БЛОКИ И КНОПКИ v2 (обе темы) ================= */
+[data-theme=light]{--gl-bg:rgba(255,255,255,.74);--gl-bd:rgba(20,40,70,.09);--gl-sh:0 8px 26px rgba(30,60,90,.09);--gl-in:rgba(20,60,40,.05);--btn-g1:#34c35f;--btn-g2:#1f9d4d;--chip-a:#157a3a;--chip-a-t:#fff}
+[data-theme=dark]{--gl-bg:rgba(255,255,255,.05);--gl-bd:rgba(255,255,255,.1);--gl-sh:0 10px 28px rgba(0,0,0,.3);--gl-in:rgba(255,255,255,.05);--btn-g1:#4be074;--btn-g2:#1f9a46;--chip-a:#2fbf5a;--chip-a-t:#04210f}
+[data-theme] .card,[data-theme] .shop-group,[data-theme] .person,[data-theme] .have-box,[data-theme] .log-box{background:var(--gl-bg);border:1px solid var(--gl-bd);border-radius:24px;box-shadow:var(--gl-sh),inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+[data-theme] .shop-group{padding:12px 12px 4px}
+[data-theme] .shop-group h3{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 4px 10px;font-size:14px;font-weight:800;letter-spacing:.6px}
+[data-theme] .shop-group h3 .cnt{font-style:normal;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);background:var(--gl-in);border:1px solid var(--gl-bd);border-radius:14px;padding:4px 10px}
+[data-theme] .shop-item{background:var(--gl-in);border:1px solid var(--gl-bd);border-radius:18px;padding:10px 12px;margin-bottom:8px}
+[data-theme] .shop-item .qty b{font-size:16px;background:var(--gl-in);border:1px solid var(--gl-bd);border-radius:14px;padding:6px 12px;display:inline-block}
+[data-theme] .shop-item .box{border-radius:50%;border:2px solid var(--gl-bd);width:24px;height:24px}
+[data-theme] .shop-item.done .box{background:linear-gradient(145deg,var(--btn-g1),var(--btn-g2));border-color:transparent}
+[data-theme] .total-card{background:linear-gradient(135deg,rgba(60,200,110,.2),var(--gl-bg) 70%);border-color:rgba(60,200,110,.3)}
+/* чипы и переключатели — «таблетки» */
+[data-theme] .chip,[data-theme] .seg button{border-radius:999px;background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+[data-theme] .chip.active,[data-theme] .seg button.active{background:rgba(60,200,110,.16);border-color:rgba(60,200,110,.6);color:var(--green-dark)}
+[data-theme] .chips .chip.active{background:var(--chip-a);border-color:transparent;color:var(--chip-a-t);box-shadow:0 4px 14px rgba(40,190,100,.3)}
+[data-theme] .seg button{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px}
+[data-theme] .seg button .emo .ic{width:18px;height:18px}
+/* плюс / минус — круглые кольца */
+[data-theme] .stepper button{width:40px;height:40px;border-radius:50%;background:var(--gl-in);border:1.5px solid currentColor;font-size:22px;display:grid;place-items:center;padding:0}
+[data-theme] .stepper label{border-radius:16px;background:var(--gl-in);border:1px solid var(--gl-bd);height:40px}
+/* кнопки */
+[data-theme] .btn{border-radius:16px;background:var(--gl-bg);border:1px solid var(--gl-bd);padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.05);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+[data-theme] .btn.primary,[data-theme] .ds-put,[data-theme] .swap.primary{background:linear-gradient(145deg,var(--btn-g1),var(--btn-g2));border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(40,190,100,.3)}
+[data-theme=dark] .btn.primary,[data-theme=dark] .ds-put{color:#04210f}
+[data-theme] .btn:active,[data-theme] .chip:active,[data-theme] .stepper button:active{transform:scale(.96)}
+[data-theme] input[type=text],[data-theme] input[type=number],[data-theme] input[type=search],[data-theme] select{border-radius:14px}
+[data-theme] .person .stepper button,[data-theme] .who-edit .stepper button{color:inherit}
+
+[data-theme] .seg{gap:6px}[data-theme] .seg button{flex:1;min-width:0;padding:10px 4px;font-size:13px;white-space:nowrap}
