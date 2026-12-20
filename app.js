@@ -660,14 +660,9 @@ function renderStats() {
 
 /* ================= ЦЕЛИ ================= */
 const DS_CATS = [['all', 'Все'], ['ua', '🇺🇦 Украинская'], ['ny', '🎄 Новогодние'], ['b', 'Завтраки'], ['m', 'Обед и ужин'], ['s', 'Перекусы']];
-function renderFind() {
-  const q = ui.dsQ.trim().toLowerCase();
-  const list = DISHES.filter(d => (ui.dsCat === 'all' || d.cats.includes(ui.dsCat) || (d.tags || []).includes(ui.dsCat)) &&
-    (!q || d.n.toLowerCase().includes(q) || d.ing.some(([f]) => FOODS[f].n.toLowerCase().includes(q))));
-  const cards = list.slice(0, ui.dsLimit).map(d => {
-    const open = ui.dsOpen === d.id;
-    let more = '';
-    if (open) {
+function dsDetail(d) {
+  let more = '';
+  {
       const sl = SLOTS.map((x, i) => '<button class="chip ' + (ui.dsSlot === i ? 'active' : '') + '" data-act="ds-slot" data-i="' + i + '">' + x.n + '</button>').join('');
       const dy = DAY_NAMES.map((x, i) => '<button class="chip ' + (ui.dsDay === i ? 'active' : '') + '" data-act="ds-day" data-i="' + i + '">' + x + '</button>').join('');
       const people = ids();
@@ -688,8 +683,19 @@ function renderFind() {
         '<div class="ds-sec"><div class="ds-st">Когда</div><div class="ds-days">' + dy + '</div></div>' +
         '<div class="ds-sec"><div class="ds-st">Приём пищи</div><div class="ds-cats">' + sl + '</div></div>' +
         '<button class="btn primary ds-put" data-act="ds-put" data-id="' + d.id + '">Поставить: ' + DAY_NAMES[ui.dsDay] + ', ' + SLOTS[ui.dsSlot].n.toLowerCase() + '</button></div></div></div>';
-    }
-    return '<div class="ds-item ' + (open ? 'open' : '') + '"><button class="ds-row" data-act="ds-open" data-id="' + d.id + '"><div class="ds-thumb">' + art(d) + '</div><div class="ds-txt"><div class="ds-name">' + esc(d.n) + '</div>' + stockBadge(d) + '</div><span class="ds-chev">' + (open ? '⌃' : '⌄') + '</span></button>' + more + '</div>';
+  }
+  return more;
+}
+function renderFind() {
+  const q = ui.dsQ.trim().toLowerCase();
+  const list = DISHES.filter(d => (ui.dsCat === 'all' || d.cats.includes(ui.dsCat) || (d.tags || []).includes(ui.dsCat)) &&
+    (!q || d.n.toLowerCase().includes(q) || d.ing.some(([f]) => FOODS[f].n.toLowerCase().includes(q))));
+  if (ui.dsOpen && DISH[ui.dsOpen]) {
+    $('#viewFind').innerHTML = '<div class="page ds-page"><div class="detail-bar"><button data-act="ds-back">‹ К списку блюд</button></div>' + dsDetail(DISH[ui.dsOpen]) + '</div>';
+    return;
+  }
+  const cards = list.slice(0, ui.dsLimit).map(d => {
+    return '<div class="ds-item"><button class="ds-row" data-act="ds-open" data-id="' + d.id + '"><div class="ds-thumb">' + art(d) + '</div><div class="ds-txt"><div class="ds-name">' + esc(d.n) + '</div>' + stockBadge(d) + '</div><span class="ds-chev">›</span></button></div>';
   }).join('') || '<div class="empty">Ничего не найдено.</div>';
   $('#viewFind').innerHTML = '<div class="page"><h2>🔎 Поиск блюд</h2><div class="ds-head"><input id="findQ" type="search" placeholder="Название или продукт" autocomplete="off" value="' + esc(ui.dsQ) + '">' +
     '<div class="ds-cats">' + DS_CATS.map(([k, n]) => '<button class="chip ' + (ui.dsCat === k ? 'active' : '') + '" data-act="ds-cat" data-c="' + k + '">' + n + '</button>').join('') + '</div>' +
@@ -888,7 +894,8 @@ document.addEventListener('click', e => {
       (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => toast('Ссылка скопирована'), () => prompt('Ссылка-приглашение:', link)); break; }
     case 'fam-leave': ask('Выйти из семьи? Данные останутся на этом устройстве, но перестанут синхронизироваться.', famLeave); break;
     case 'ds-more': ui.dsLimit += 40; renderFind(); break;
-    case 'ds-open': ui.dsOpen = ui.dsOpen === el.dataset.id ? '' : el.dataset.id; ui.dsPlan = ''; ui.dsDone = ''; renderFind(); break;
+    case 'ds-open': ui.dsY = window.scrollY; viewChange(() => { ui.dsOpen = el.dataset.id; ui.dsPlan = ''; ui.dsDone = ''; renderFind(); window.scrollTo(0, 0); }, '#viewFind'); break;
+    case 'ds-back': viewChange(() => { ui.dsOpen = ''; renderFind(); window.scrollTo(0, ui.dsY || 0); }, '#viewFind'); break;
     case 'ds-cat': ui.dsCat = el.dataset.c; ui.dsOpen = ''; ui.dsLimit = 40; renderFind(); break;
     case 'ds-day': ui.dsDay = +el.dataset.i; ui.dsDone = ''; renderFind(); break;
     case 'ds-who': ui.dsWho = el.dataset.id; renderFind(); break;
