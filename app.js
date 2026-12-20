@@ -677,9 +677,9 @@ function renderFind() {
     }
     return '<div class="ds-item ' + (open ? 'open' : '') + '"><button class="ds-row" data-act="ds-open" data-id="' + d.id + '"><div class="ds-thumb">' + art(d) + '</div><div class="ds-txt"><div class="ds-name">' + esc(d.n) + '</div>' + stockBadge(d) + '</div><span class="ds-chev">' + (open ? '⌃' : '⌄') + '</span></button>' + more + '</div>';
   }).join('') || '<div class="empty">Ничего не найдено.</div>';
-  $('#viewFind').innerHTML = '<div class="ds-head"><h2>Поиск блюд</h2><input id="findQ" type="search" placeholder="Название или продукт" autocomplete="off" value="' + esc(ui.dsQ) + '">' +
+  $('#viewFind').innerHTML = '<div class="page"><h2>🔎 Поиск блюд</h2><div class="ds-head"><input id="findQ" type="search" placeholder="Название или продукт" autocomplete="off" value="' + esc(ui.dsQ) + '">' +
     '<div class="ds-cats">' + DS_CATS.map(([k, n]) => '<button class="chip ' + (ui.dsCat === k ? 'active' : '') + '" data-act="ds-cat" data-c="' + k + '">' + n + '</button>').join('') + '</div>' +
-    '<div class="ds-count">Найдено ' + list.length + ' из ' + DISHES.length + '</div></div><div class="ds-list">' + cards + '</div>';
+    '<div class="ds-count">Найдено ' + list.length + ' из ' + DISHES.length + '</div></div><div class="ds-list">' + cards + '</div></div>';
 }
 function renderGoals() {
   const n = S.people.length;

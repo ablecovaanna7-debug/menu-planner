@@ -473,3 +473,7 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .day-row button.active .dn{background:#0f2e26;color:#c4f35a;margin:0 -4px 4px;padding:6px 4px 5px}
 .day-row button.active small,[data-theme=dark] .day-row button.active small{color:#0f2e26;margin-top:0}
 .day-row button.today{padding-bottom:12px}
+
+/* единый стандарт: поля страниц 16, заголовок h2 как на всех вкладках */
+.ds-head{padding:0 0 4px}
+#viewFind{padding-bottom:96px}
