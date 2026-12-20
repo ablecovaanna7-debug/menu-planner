@@ -767,3 +767,9 @@ html[data-theme] .sum .sum-val input{font-size:22px;letter-spacing:-.4px}
 .sum-arc{width:56px;height:31px;margin-bottom:-4px}
 html[data-theme] .sum-head{gap:8px}.sum-ic{width:30px}.sum-ic .ic{width:26px!important;height:26px!important}
 html[data-theme] .sum .who{font-size:17px}html[data-theme] .sum .goal-lbl{font-size:12px}
+
+/* стеклянные пузыри +/− везде */
+html[data-theme] .stepper button{border:1px solid rgba(255,255,255,.3);background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.28),rgba(255,255,255,.06) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.2)}
+html[data-theme=light] .stepper button{background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.98),rgba(255,255,255,.6) 70%);border-color:currentColor;box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(30,60,90,.14)}
+html[data-theme] .stepper button:active{transform:scale(.92)}
+html[data-theme] .stepper label{background:var(--gl-in);border:1px solid var(--gl-bd);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
