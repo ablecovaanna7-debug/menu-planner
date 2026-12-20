@@ -297,14 +297,17 @@ function renderDayTabs() {
 function renderDaySummary() {
   const date = dateOf(ui.day);
   $('#daySummary').innerHTML = '<div class="day-summary">' + ids().map(w => {
-    const e = eatenDay(date, w);
-    return '<div class="sum ' + pcl(w) + '"><div class="who">' + icon(w) + ' ' + esc(nm(w)) + '</div><div class="goal-lbl">Цель на день, ккал</div>' +
-      stepper({act: 'daily', data: 'data-who="' + w + '"', step: 50, input: 'data-daily="' + w + '" aria-label="Цель ' + esc(nm(w)) + ', ккал"'}, person(w).daily, '') +
+    const e = eatenDay(date, w), goal = person(w).daily, frac = Math.max(.04, Math.min(1, goal ? e.k / goal : 0));
+    const arc = '<svg class="sum-arc" viewBox="0 0 80 44" aria-hidden="true"><defs><linearGradient id="ag-' + w + '" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>' +
+      '<path d="M8 40 A32 32 0 0 1 72 40" pathLength="100" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="7" stroke-linecap="round"/>' +
+      '<path d="M8 40 A32 32 0 0 1 72 40" pathLength="100" fill="none" stroke="url(#ag-' + w + ')" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (frac * 100).toFixed(1) + ' 100"/></svg>';
+    return '<div class="sum ' + pcl(w) + '"><div class="sum-head"><span class="sum-ic">' + icon(w) + '</span><div><div class="who">' + esc(nm(w)) + '</div><div class="goal-lbl">Цель на день</div></div></div>' +
+      '<div class="sum-ctl"><button data-act="daily" data-who="' + w + '" data-d="-50" aria-label="Меньше">−</button>' +
+      '<label class="sum-val">' + arc + '<input type="number" inputmode="numeric" value="' + goal + '" data-daily="' + w + '" aria-label="Цель ' + esc(nm(w)) + ', ккал"><span>ккал</span></label>' +
+      '<button data-act="daily" data-who="' + w + '" data-d="50" aria-label="Больше">+</button></div>' +
       '<div class="eaten">' + (e.n ? 'Съедено: <b data-tick="' + Math.round(e.k) + '" data-tkey="eat-' + w + '">' + fmt(e.k) + '</b> ккал' : 'Пока ничего не записано') + '</div></div>';
   }).join('') + '</div>';
 }
-
-
 /* ===== «Фокус сейчас»: тёмная карточка, которая сворачивается жидкой перетяжкой ===== */
 let focusAnim = 0;
 const FC_PAD = 12, FC_R = 20;
