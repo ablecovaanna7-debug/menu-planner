@@ -273,7 +273,7 @@ const qty = (f, g) => Calc.fmtQty(FOODS[f], g);
 const hh = (f, g) => Calc.household(FOODS[f], g);
 const art = (dish, cls) => DishArt.art(dish, FOODS, cls);
 function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.hidden = false; t.classList.remove('out'); void t.offsetWidth; t.classList.add('in');
+  const t = $('#toast'); t.innerHTML = '<span class="t-ic">' + ic('circle-check') + '</span><span>' + esc(msg) + '</span>'; t.hidden = false; t.classList.remove('out'); void t.offsetWidth; t.classList.add('in');
   clearTimeout(toast.t); clearTimeout(toast.h);
   toast.t = setTimeout(() => { t.classList.remove('in'); t.classList.add('out'); toast.h = setTimeout(() => { t.hidden = true; }, 220); }, 2200);
 }
@@ -481,7 +481,7 @@ function safetyNotes(dish) {
 function renderDetail() {
   const dish = DISH[S.plan[ui.day][ui.slot]], slot = SLOTS[ui.slot];
   const hero = '<div class="hero">' + art(dish, 'hero-art') + '<div class="hero-shade"></div>' +
-    '<div class="hero-actions"><button class="hbtn back-btn" data-act="back">← К дню</button><button class="hbtn main" data-act="pick">🔄 Другое блюдо</button></div>' +
+    '<div class="hero-actions"><button class="hbtn main" data-act="pick">🔄 Другое блюдо</button></div>' +
     '<div class="hero-body"><div class="when">' + DAY_FULL[ui.day] + ' · ' + slot.n + ' · ' + slot.t + '</div><h2>' + esc(dish.n) + '</h2></div></div>';
   $('#mealDetail').innerHTML = '<div class="detail"><div class="detail-bar"><button data-act="back">‹ Назад к дню</button></div>' + hero + ids().map(w => personCard(w, ui.day, ui.slot)).join('') + batchCard(ui.day, ui.slot) +
     '<div class="card"><h3>👩‍🍳 Приготовление</h3><ol class="steps">' + dish.steps.map(s => '<li><span>' + esc(s) + '</span></li>').join('') + '</ol>' +

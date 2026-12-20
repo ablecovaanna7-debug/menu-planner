@@ -810,3 +810,32 @@ html[data-theme=light] .toast{background:linear-gradient(145deg,rgba(255,255,255
 
 .sheet-head h2{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-theme] .sheet-head .icon-btn{width:40px;height:40px;border-radius:50%;flex:none;padding:0}
+
+.toast{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.toast .t-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(145deg,#4be074,#1f9a46);color:#04210f;flex:none}
+.toast .t-ic .ic{width:15px;height:15px;stroke-width:2.6}
+/* ===== светлая тема как на референсе ===== */
+html[data-theme=light] body{background:radial-gradient(70% 36% at 0% 0%,rgba(190,200,255,.5),transparent 70%),radial-gradient(60% 34% at 100% 12%,rgba(255,205,235,.4),transparent 70%),#f3f3fc;background-attachment:fixed}
+html[data-theme=light] .day-row button{background:#fff;border:0;border-radius:16px;box-shadow:0 3px 10px rgba(60,70,130,.1)}
+html[data-theme=light] .day-row button.active{background:linear-gradient(160deg,#3fcf68,#1f9d4d);color:#fff;box-shadow:0 8px 18px rgba(40,180,90,.35)}
+html[data-theme=light] .day-row button.active .dn,html[data-theme=light] .day-row button.active small{color:#fff}
+html[data-theme=light] .fc-card{background:linear-gradient(120deg,#dff5dc,#eaf8e4 60%,#f1faea);border:0;box-shadow:0 6px 18px rgba(60,120,70,.1);color:#15241b}
+html[data-theme=light] .fc-title{color:#111c15}
+html[data-theme=light] .fc-top,html[data-theme=light] .fc-top *{color:#33443a}
+html[data-theme=light] .fc-top .fc-lbl,html[data-theme=light] .fc-top b:first-child{color:#1f9d4d}
+html[data-theme=light] .fc-chip{background:rgba(255,255,255,.85);color:#1d2a22;box-shadow:0 2px 6px rgba(40,80,50,.08)}
+html[data-theme=light] .fc-chip.lime{background:#9be86a;color:#0f2a14}
+html[data-theme=light] .fc-x{background:rgba(255,255,255,.8);color:#33443a}
+html[data-theme=light] .fc-art{-webkit-mask-image:radial-gradient(circle at 62% 50%,#000 50%,transparent 80%);mask-image:radial-gradient(circle at 62% 50%,#000 50%,transparent 80%)}
+html[data-theme=light] .sum.her{background:linear-gradient(145deg,#ffd0e6,#ffe6f1);border:0;color:#b4195a;box-shadow:none}
+html[data-theme=light] .sum.his{background:linear-gradient(145deg,#c9dcff,#e3edff);border:0;color:#1f55d6;box-shadow:none}
+html[data-theme=light] .sum::before{display:none}
+html[data-theme=light] .sum .eaten,html[data-theme=light] .sum .goal-lbl{color:inherit;opacity:.8}
+html[data-theme=light] .meal{background:#fff;border:0;box-shadow:0 6px 20px rgba(60,70,130,.1);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-theme=light] .meal.sel{box-shadow:0 0 0 2px rgba(31,157,77,.45),0 6px 20px rgba(60,70,130,.1)}
+html[data-theme=light] .meal .m-top .tm{background:#f3f4f8;border:0}
+html[data-theme=light] .tabbar{background:#fff;border:0;box-shadow:0 8px 28px rgba(60,70,130,.16)}
+html[data-theme=light] .tabbar button.active{background:#e3f6e4;box-shadow:none;border:0}
+html[data-theme=light] .card,html[data-theme=light] .shop-group,html[data-theme=light] .person,html[data-theme=light] .have-box,html[data-theme=light] .log-box{background:#fff;border:0;box-shadow:0 6px 20px rgba(60,70,130,.09);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-theme=light] .hbtn,html[data-theme=light] .icon-btn,html[data-theme=light] .sheet-back{background:#fff;border:0;box-shadow:0 3px 10px rgba(60,70,130,.12)}
+html[data-theme=light] .hbtn.main{background:linear-gradient(145deg,#3fcf68,#1f9d4d);color:#fff}
