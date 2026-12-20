@@ -679,7 +679,7 @@ function renderFind() {
       const rows = mm.items.map(it => { const food = FOODS[it.f], h = hh(it.f, it.g);
         return '<div class="item"><i style="background:' + GROUPS[food.grp].c + '"></i><span>' + food.e + '</span><div class="nm">' + esc(food.n) + '</div><div class="q"><b>' + qty(it.f, it.g) + '</b>' + (h ? '<small>' + h + '</small>' : '') + '</div></div>'; }).join('');
       const planOpen = ui.dsPlan === d.id, done = ui.dsDone === d.id;
-      more = '<div class="ds-more">' +
+      more = '<div class="ds-more"><div class="hero ds-hero">' + art(d, 'hero-art') + '<div class="hero-shade"></div><div class="hero-body"><div class="when">' + esc((d.cats || []).map(c => ({b: 'Завтрак', s: 'Перекус', m: 'Обед и ужин'})[c]).filter(Boolean).join(' · ')) + '</div><h2>' + esc(d.n) + '</h2></div></div>' +
         '<div class="ds-sec"><div class="ds-st">На порцию · ' + SLOTS[ui.dsSlot].n.toLowerCase() + ', ' + DAY_NAMES[ui.dsDay] + '</div><div class="ds-pcs">' + cards + '</div></div>' +
         '<div class="ds-sec"><div class="ds-st">Состав</div>' + (people.length > 1 ? '<div class="ds-cats ds-who">' + who + '</div>' : '') + '<div class="ds-ings">' + rows + '</div></div>' +
         '<div class="ds-sec"><div class="ds-st">Приготовление</div><ol class="steps">' + d.steps.map(x => '<li><span>' + esc(x) + '</span></li>').join('') + '</ol>' + (d.store ? '<div class="store">🥡 ' + esc(d.store) + '</div>' : '') + '</div>' +

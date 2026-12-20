@@ -525,3 +525,5 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .ds-plan .ds-days .chip{padding:10px 0}
 
 .ds-plan .ds-cats{flex-wrap:wrap;overflow:visible;padding:0}
+
+.ds-hero{min-height:200px;border-radius:14px;box-shadow:none}
