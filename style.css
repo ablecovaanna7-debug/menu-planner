@@ -654,3 +654,6 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 [data-theme=light] .tabbar button{color:#5d6b78}
 [data-theme=light] .tabbar button.active{color:#16793a}
 [data-theme=light] #app{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+[data-theme] .dish .thumb{width:60px;height:60px;border-radius:12px}
+[data-theme] .dish{backdrop-filter:none;-webkit-backdrop-filter:none}
