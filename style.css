@@ -529,7 +529,11 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--text);box-shadow:0 0 0 40px
 .ds-hero{min-height:200px;border-radius:14px;box-shadow:none}
 
 .ds-page .ds-more{padding:12px 0 0}
-.ds-page .detail-bar{margin:0}
+.ds-page .detail-bar{position:static;display:flex;margin:0 0 4px;padding:0;background:transparent;border:0}
 
 .ds-put.done{background:var(--green-soft);color:var(--green);border:1px solid var(--green);animation:dsPop .35s cubic-bezier(.3,1.4,.5,1)}
 .ds-plan{margin-top:0}
+
+.ds-hero{aspect-ratio:16/10;min-height:0}
+
+.ds-hero{aspect-ratio:auto;height:clamp(200px,34vw,280px)}

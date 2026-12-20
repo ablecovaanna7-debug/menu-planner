@@ -276,7 +276,7 @@
       for (let i = 0; i < ring; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / ring + .3; pos.push([cx + Math.cos(a) * 25, cy + Math.sin(a) * 25, ring > 4 ? 1.2 : 1.5]); }
     }
     const order = parts.map((p, i) => ({p, i})).sort((a, b) => layer(a.p) - layer(b.p));
-    let o = '<svg viewBox="0 0 100 100" class="art ' + (cls || '') + '" role="img" aria-label="' + dish.n.replace(/"/g, '') + '" xmlns="http://www.w3.org/2000/svg">' +
+    let o = '<svg viewBox="0 0 100 100" preserveAspectRatio="' + (hq ? 'xMidYMid slice' : 'xMidYMid meet') + '" class="art ' + (cls || '') + '" role="img" aria-label="' + dish.n.replace(/"/g, '') + '" xmlns="http://www.w3.org/2000/svg">' +
       // деревянный стол
       '<rect width="100" height="100" fill="url(#' + P + '-wood)"/>' +
       '<g opacity=".16" stroke="#6b4421" stroke-width=".5" fill="none">' + [8, 21, 36, 49, 63, 78, 91].map((y, i) => '<path d="M0,' + y + ' q25,' + (i % 2 ? 2 : -2) + ' 50,0 t50,0"/>').join('') + '</g>' +
