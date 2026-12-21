@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#2f8f46">
 <title>Меню недели</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽</text></svg>">
-<link rel="stylesheet" href="style.css?v=91">
+<link rel="stylesheet" href="style.css?v=95">
 <!-- Telegram Mini App SDK: вне Telegram просто ничего не делает -->
-<meta name="build" content="91">
+<meta name="build" content="95">
 <script>
 /* самообновление: если на сервере новая сборка, а в кэше старая страница — перезагрузить с новым адресом */
 (function(){try{var b=document.querySelector('meta[name=build]').content;fetch('build.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():b}).then(function(t){t=t.trim();if(t&&t!==b&&location.search.indexOf('b='+t)<0)location.replace(location.pathname+'?b='+t+location.hash)}).catch(function(){})}catch(e){}})();
@@ -69,19 +69,27 @@
           <button data-act="random" class="chip">🎲 Случайное</button>
         </div>
       </div>
+      <button class="btn bld-open" data-act="bld-open">＋ Своё блюдо из продуктов</button>
       <div id="dishList" class="dish-list"></div>
     </div>
   </div>
 
+  <div id="builder" class="sheet" hidden>
+    <div class="sheet-backdrop" data-act="bld-close"></div>
+    <div class="sheet-panel" id="bldPanel" role="dialog" aria-modal="true" aria-label="Своё блюдо">
+      <div class="sheet-head"><button class="sheet-back" data-act="bld-close">‹ Назад</button><h2>Своё блюдо</h2><button class="icon-btn" data-act="bld-close" aria-label="Закрыть">✕</button></div>
+      <div id="bldBody" class="bld-body"></div>
+    </div>
+  </div>
   <div id="toast" class="toast" hidden></div>
 </div>
 
-<script src="data.js?v=91"></script>
-<script src="dishes2.js?v=91"></script>
-<script src="dishes3.js?v=91"></script>
-<script src="calc.js?v=91"></script>
-<script src="art.js?v=91"></script>
-<script src="press.js?v=91"></script>
-<script src="app.js?v=91"></script>
+<script src="data.js?v=95"></script>
+<script src="dishes2.js?v=95"></script>
+<script src="dishes3.js?v=95"></script>
+<script src="calc.js?v=95"></script>
+<script src="art.js?v=95"></script>
+<script src="press.js?v=95"></script>
+<script src="app.js?v=95"></script>
 </body>
 </html>
