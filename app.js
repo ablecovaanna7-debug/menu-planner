@@ -997,7 +997,7 @@ document.addEventListener('click', e => {
     case 'food-del': ask('Удалить продукт «' + (FOODS[el.dataset.id] || {n: ''}).n + '»?', () => {
       const id = el.dataset.id; delete S.custom[id]; delete S.prices[id];
       applyCustom(S.custom, S.cdishes); S.plan = S.plan.map((row, di) => row.map((v, si) => DISH[v] ? v : DEFAULT_PLAN[di][si])); save(); render(); }); break;
-    case 'pantry-toggle': { const f = el.dataset.f; S.pantry[f] ? delete S.pantry[f] : (S.pantry[f] = 1); haptic(); save(); renderShop(); break; }
+    case 'pantry-toggle': { const f = el.dataset.f; S.pantry[f] ? delete S.pantry[f] : (S.pantry[f] = 1); haptic(); save(); const y = window.scrollY; renderShop(); window.scrollTo(0, y); break; }
     case 'pantry-all': shopKeys().forEach(k => { S.pantry[k] = 1; }); save(); renderShop(); break;
     case 'pantry-none': S.pantry = {}; save(); renderShop(); break;
     case 'bought-to-pantry': Object.keys(S.checked).forEach(f => { S.pantry[f] = 1; }); S.checked = {}; save(); haptic('ok'); renderShop(); toast('Отмечено: есть дома'); break;

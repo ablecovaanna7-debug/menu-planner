@@ -1034,3 +1034,6 @@ html[data-theme=light] .bp{background:color-mix(in srgb,var(--pc) 9%,#fff)}html[
 #bldPanel{height:92vh;height:92dvh}
 .bld-body{flex:1;min-height:0}
 .bld-body .hint{width:100%}
+
+/* content-visibility с неверной высотой сдвигал список и ломал скролл */
+.shop-item{content-visibility:visible;contain-intrinsic-size:none}
